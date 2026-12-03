@@ -12,6 +12,8 @@
       --line: #dce2df; 
       --accent: #d22828; 
       --vector: #10b981;
+      --water: #0284c7;
+      --separator-color: #b0bec5;
     }
     
     * { box-sizing: border-box; }
@@ -39,7 +41,7 @@
     .map-frame { height:560px; background:#ffffff; border-radius:1rem; border:1px solid var(--line); position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     #svg-container { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
     svg { width:100%; height:100%; display:block; }
-    path { transition: fill 0.15s ease; stroke-linejoin: round; stroke-linecap: round; cursor: pointer; }
+    path { transition: fill 0.15s ease; stroke-linejoin: round; stroke-linecap: round; }
 
     /* Zoom Butonları */
     .zoom-controls { position: absolute; top: 12px; left: 12px; z-index: 10; display: flex; flex-direction: column; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
@@ -53,13 +55,13 @@
     .hidden { display: none !important; }
 
     /* Kontrol Panelleri Grid */
-    .control-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .control-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: stretch; }
     @media (min-width: 768px) { .control-grid { grid-template-columns: repeat(4, 1fr); } }
 
-    .card { background: #ffffff; padding: 16px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 12px; height: 100%; }
-    .card-title { font-weight: 700; font-size: 0.875rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin: 0; }
+    .card { background: #ffffff; padding: 16px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 10px; }
+    .card-title { font-weight: 700; font-size: 0.875rem; border-bottom: 2px solid var(--separator-color); padding-bottom: 8px; margin: 0; }
 
-    /* Form Elemanları */
+    /* Form Elemanları & Renk Kutusu (Swatch) */
     .form-group { display: flex; flex-direction: column; gap: 4px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .label-text { font-size: 11px; font-weight: 600; color: #4b5563; }
@@ -68,9 +70,35 @@
       width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 6px 8px; font-size: 12px; outline: none;
     }
     input[type="text"]:focus, input[type="number"]:focus, input[type="search"]:focus { border-color: var(--accent); }
-    input[type="color"] { width: 100%; height: 28px; border-radius: 4px; border: 1px solid #d1d5db; padding: 2px; cursor: pointer; background: #fff; }
 
-    .btn { padding: 6px 12px; font-size: 12px; font-weight: 700; border-radius: 8px; border: 1px solid #d1d5db; cursor: pointer; transition: opacity 0.15s; background: #f3f4f6; color: #374151; }
+    .swatch-btn {
+      width: 100%; height: 28px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; padding: 3px 6px;
+      background: #fff; transition: border-color 0.15s;
+    }
+    .swatch-btn:hover { border-color: var(--ink); }
+    .swatch-preview {
+      width: 100%; height: 100%; border-radius: 4px; border: 1px solid rgba(0,0,0,0.12);
+      position: relative; overflow: hidden;
+    }
+    .swatch-preview.is-none { background: #ffffff !important; }
+    .swatch-preview.is-none::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to top left, transparent calc(50% - 1.2px), #dc2626 calc(50% - 1.2px), #dc2626 calc(50% + 1.2px), transparent calc(50% + 1.2px));
+    }
+
+    /* Modern Toggle Switch */
+    .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 28px; }
+    .switch-label { font-size: 11.5px; font-weight: 600; color: #1e293b; cursor: pointer; user-select: none; white-space: nowrap; }
+    .row-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .switch { position: relative; display: inline-block; width: 38px; height: 20px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; transition: .25s; border-radius: 999px; }
+    .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+    input:checked + .slider { background-color: #15803d; }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    .btn { padding: 6px 12px; font-size: 12px; font-weight: 700; border-radius: 8px; border: 1px solid #d1d5db; cursor: pointer; transition: background 0.15s, opacity 0.15s; background: #f3f4f6; color: #374151; }
     .btn:hover { background: #e5e7eb; }
     .btn-primary { background: var(--ink); color: #ffffff; border: none; }
     .btn-primary:hover { opacity: 0.9; }
@@ -79,23 +107,28 @@
     .btn-vector { background: var(--vector); color: #ffffff; border: none; }
     .btn-vector:hover { opacity: 0.9; }
 
-    .roman-container { display: flex; flex-wrap: wrap; gap: 4px; }
-    .quick-roman { padding: 2px 8px; font-size: 12px; font-weight: bold; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer; }
+    .roman-container { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 3px; }
+    .quick-roman { flex: 1; padding: 4px 2px; font-size: 11px; font-weight: bold; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer; text-align: center; }
     .quick-roman:hover { background: #e5e7eb; }
 
-    .separator { border-top: 1px solid #e5e7eb; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-    .section-subtitle { font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; }
+    .separator { border-top: 2px solid var(--separator-color); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .mini-number { width: 46px !important; padding: 3px 2px !important; text-align: center; font-weight: 700; font-size: 11px !important; height: 28px; }
+    .mini-swatch { width: 46px !important; }
 
-    /* Ülke Listesi Kart Düzeni */
-    .country-list-card { display: flex; flex-direction: column; height: 100%; }
-    #country-list { flex: 1; max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; margin-top: 4px; }
+    /* Ülke Listesi */
+    .country-list-card { display: flex; flex-direction: column; }
+    #country-list { max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; margin-top: 4px; }
     .country-row { width: 100%; text-align: left; padding: 6px 12px; border-radius: 6px; border: 1px solid #e5e7eb; font-size: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #fff; }
     .country-row.is-selected { border-color: var(--accent); background: #fde8e8; }
-    .country-color-indicator { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); display: inline-block; }
+    .country-color-indicator { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); display: inline-block; position: relative; overflow: hidden; }
+    .country-color-indicator.is-none::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to top left, transparent calc(50% - 1px), #dc2626 calc(50% - 1px), #dc2626 calc(50% + 1px), transparent calc(50% + 1px));
+    }
 
     /* Kullanım Rehberi Alanı */
     .guide-section { background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-    .guide-title { font-size: 1rem; font-weight: 700; margin-top: 0; margin-bottom: 12px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    .guide-title { font-size: 1rem; font-weight: 700; margin-top: 0; margin-bottom: 12px; border-bottom: 2px solid var(--separator-color); padding-bottom: 8px; }
     .guide-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
     @media (min-width: 768px) { .guide-grid { grid-template-columns: repeat(4, 1fr); } }
     .guide-block { display: flex; flex-direction: column; gap: 6px; }
@@ -103,16 +136,79 @@
     .guide-block ul { margin: 0; padding-left: 16px; font-size: 11px; color: #4b5563; line-height: 1.5; }
     .guide-block li { margin-bottom: 3px; }
 
-    /* Footer */
-/* Footer & Versiyon Rozeti */
+    /* Footer & Versiyon Rozeti */
     footer { background: #ffffff; padding: 16px; border-radius: 12px; border: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     .footer-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .version-badge { font-size: 11px; font-weight: 600; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.2px; }
+
     /* SVG Etiket & Şekil Stilleri */
     .svg-interactive { cursor: move; user-select: none; }
     .svg-interactive:hover { opacity: 0.8; stroke-dasharray: 2 2; }
-    .auto-country-name { user-select: none; font-weight: 700; cursor: move; }
-    .auto-country-name:hover { opacity: 0.7; }
+    .auto-country-name, .selected-country-name, .ocean-label { user-select: none; font-weight: 700; cursor: move; }
+    .auto-country-name:hover, .selected-country-name:hover, .ocean-label:hover { opacity: 0.7; }
+    .hydrology-layer, .faults-layer, .mountains-layer, .oceans-bg-layer, .grid-layer { pointer-events: none; }
+    #layer-ocean-labels { pointer-events: auto; }
+    #layer-countries path { cursor: pointer; }
+
+    /* ADOBE TARZI ÖZEL RENK SEÇİCİ PENCERESİ */
+    .cp-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; z-index: 9999;
+    }
+    .cp-overlay.open { display: flex; }
+    .cp-dialog {
+      background: #2b2b2b; color: #f1f5f9; width: 410px; max-width: 95vw;
+      border-radius: 10px; border: 1px solid #475569; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4);
+      padding: 16px; display: flex; flex-direction: column; gap: 12px; user-select: none;
+    }
+    .cp-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3f3f46; padding-bottom: 8px; font-size: 13px; font-weight: 700; }
+    .cp-body { display: flex; gap: 12px; align-items: stretch; }
+    .cp-sv-box {
+      width: 200px; height: 200px; position: relative; border-radius: 4px; border: 1px solid #52525b; cursor: crosshair; flex-shrink: 0;
+      background-color: #ff0000;
+      background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+    }
+    .cp-sv-cursor {
+      width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 2px #000;
+      position: absolute; transform: translate(-6px, -6px); pointer-events: none;
+    }
+    .cp-hue-bar {
+      width: 20px; height: 200px; position: relative; border-radius: 4px; border: 1px solid #52525b; cursor: ns-resize; flex-shrink: 0;
+      background: linear-gradient(to bottom, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+    .cp-hue-cursor {
+      position: absolute; left: -3px; right: -3px; height: 6px; border: 1.5px solid #fff; box-shadow: 0 0 2px #000;
+      transform: translateY(-3px); pointer-events: none;
+    }
+    .cp-controls { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .cp-preview-row { display: flex; gap: 6px; align-items: center; }
+    .cp-preview-box {
+      flex: 1; height: 34px; border-radius: 4px; border: 1px solid #71717a; background: #d22828; position: relative; overflow: hidden;
+    }
+    .cp-preview-box.is-none { background: #fff !important; }
+    .cp-preview-box.is-none::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to top left, transparent calc(50% - 1.5px), #dc2626 calc(50% - 1.5px), #dc2626 calc(50% + 1.5px), transparent calc(50% + 1.5px));
+    }
+    .cp-none-swatch {
+      width: 34px; height: 34px; border-radius: 4px; border: 1px solid #71717a; background: #fff; cursor: pointer; position: relative; flex-shrink: 0;
+    }
+    .cp-none-swatch::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to top left, transparent calc(50% - 1.5px), #dc2626 calc(50% - 1.5px), #dc2626 calc(50% + 1.5px), transparent calc(50% + 1.5px));
+    }
+    .cp-none-swatch.active { outline: 2px solid #38bdf8; }
+    .cp-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; }
+    .cp-field label { color: #cbd5e1; font-weight: 700; width: 22px; }
+    .cp-field input {
+      background: #18181b !important; color: #f8fafc !important; border: 1px solid #52525b !important;
+      border-radius: 4px !important; padding: 3px 6px !important; font-size: 11px !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; text-align: right;
+    }
+    .cp-footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #3f3f46; padding-top: 10px; }
+    .cp-btn { padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #52525b; }
+    .cp-btn-cancel { background: #3f3f46; color: #f1f5f9; }
+    .cp-btn-ok { background: #0284c7; color: #ffffff; border-color: #0284c7; }
   </style>
 </head>
 <body>
@@ -151,23 +247,17 @@
     <!-- 2. ORTA KISIM: Kontrol Panelleri -->
     <section class="control-grid">
       
-      <!-- Metin / Etiket Ayarları Paneli -->
+      <!-- 1. Kart: Metin / Etiket Ayarları Paneli -->
       <div class="card">
-        <h2 class="card-title">Metin & Romen Rakamı</h2>
+        <h2 class="card-title">Metin & Romen Rakamı Ekle</h2>
         
-        <div style="display: flex; gap: 8px;">
-          <input id="label-input" type="text" placeholder="I, A, 1">
-          <button id="add-label-btn" class="btn btn-primary" style="white-space: nowrap;">Ekle</button>
-        </div>
-
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="label-text">Boyut</label>
-            <input id="label-size" type="number" value="14" min="6" max="40" style="text-align: center;">
-          </div>
-          <div class="form-group">
-            <label class="label-text">Renk</label>
-            <input id="label-color" type="color" value="#000000">
+        <div class="switch-row">
+          <span class="switch-label">Metin Ayarları</span>
+          <div class="row-controls">
+            <input id="label-size" type="number" class="mini-number" value="14" min="6" max="40" title="Yazı Boyutu (Punto)">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="label">
+              <span class="swatch-preview" id="preview-label" style="background: #d22828;"></span>
+            </button>
           </div>
         </div>
 
@@ -178,76 +268,199 @@
           <button class="quick-roman">IV</button>
           <button class="quick-roman">V</button>
         </div>
+        
+        <div class="roman-container">
+          <button class="quick-roman">1</button>
+          <button class="quick-roman">2</button>
+          <button class="quick-roman">3</button>
+          <button class="quick-roman">4</button>
+          <button class="quick-roman">5</button>
+        </div>
+
+        <div class="roman-container">
+          <button class="quick-roman">A</button>
+          <button class="quick-roman">B</button>
+          <button class="quick-roman">C</button>
+          <button class="quick-roman">D</button>
+          <button class="quick-roman">E</button>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <input id="label-input" type="text" placeholder="I, A, 1">
+          <button id="add-label-btn" class="btn btn-primary" style="white-space: nowrap;">Ekle</button>
+        </div>
       </div>
 
-      <!-- Şekil / Nokta İşaretleme Paneli -->
+      <!-- 2. Kart: Şekil / Nokta İşaretleme Paneli -->
       <div class="card">
         <h2 class="card-title">Şekil & İşaret Ekle</h2>
         
+        <div class="switch-row">
+          <span class="switch-label">Şekil Ayarları</span>
+          <div class="row-controls">
+            <input id="shape-size" type="number" class="mini-number" value="14" min="4" max="80" title="Şekil Boyutu">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="shape">
+              <span class="swatch-preview" id="preview-shape" style="background: #d22828;"></span>
+            </button>
+          </div>
+        </div>
+
         <div class="grid-2">
           <button id="add-dot-btn" class="btn">● Dolu Daire</button>
           <button id="add-triangle-btn" class="btn">▲ Üçgen</button>
           <button id="add-square-btn" class="btn">■ Kare</button>
           <button id="add-pentagon-btn" class="btn">⬟ Beşgen</button>
-          <button id="add-ellipse-btn" class="btn">⬏ Yatay Elips</button>
+          <button id="add-ellipse-btn" class="btn">⬬ Yatay Elips</button>
           <button id="add-star-btn" class="btn">★ Yıldız</button>
         </div>
-
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="label-text">Şekil Rengi</label>
-            <input id="shape-color" type="color" value="#d22828">
-          </div>
-          <div class="form-group">
-            <label class="label-text">Şekil Boyutu</label>
-            <input id="shape-size" type="number" value="14" min="4" max="80" style="text-align: center;">
-          </div>
-        </div>
       </div>
 
-      <!-- Renk Paleti ve Görünürlük Kontrolleri -->
+      <!-- 3. Kart: Harita & Ülke Ayarları -->
       <div class="card">
-        <h2 class="card-title">Renk & Görünürlük</h2>
+        <h2 class="card-title">Harita & Ülke Ayarları</h2>
         
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="label-text">Varsayılan Ülke</label>
-            <input id="base-color" type="color" value="#cccccc">
-          </div>
-          <div class="form-group">
-            <label class="label-text">Seçili Ülke Rengi</label>
-            <input id="selected-color" type="color" value="#d22828">
+        <div class="switch-row">
+          <span class="switch-label">Harita Rengi</span>
+          <div class="row-controls">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="base">
+              <span class="swatch-preview" id="preview-base" style="background: #cccccc;"></span>
+            </button>
           </div>
         </div>
 
-        <div class="separator">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-            <button id="toggle-boundaries" class="btn" style="width: 100%;">
-              Sınırları Gizle
+        <div class="switch-row">
+          <span class="switch-label">Seçili Ülke Rengi</span>
+          <div class="row-controls">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="selected">
+              <span class="swatch-preview" id="preview-selected" style="background: #d22828;"></span>
             </button>
-            <input id="boundary-color" type="color" value="#000000" style="width: 40px; shrink: 0;">
           </div>
+        </div>
 
-          <div class="separator">
-            <span class="section-subtitle">Ülke İsim Ayarları</span>
-            
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 6px; align-items: center;">
-              <button id="toggle-country-names" class="btn btn-primary">
-                Seçili İsimleri Göster
+        <!-- Katman Anahtarları -->
+        <div class="separator">
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-boundaries">Ülke Sınırları</label>
+            <div class="row-controls">
+              <button type="button" class="swatch-btn mini-swatch" data-color-target="boundary">
+                <span class="swatch-preview" id="preview-boundary" style="background: #000000;"></span>
               </button>
-              <input id="country-name-color" type="color" value="#173047" title="İsim Rengi">
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-              <label class="label-text">Yazı Boyutu (Punto):</label>
-              <input id="country-name-size" type="number" value="11" min="4" max="30" style="width: 56px; text-align: center; font-weight: bold;">
+              <label class="switch">
+                <input id="toggle-boundaries" type="checkbox">
+                <span class="slider"></span>
+              </label>
             </div>
           </div>
 
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-small-islands">Küçük Ada Ülkeleri</label>
+            <div class="row-controls">
+              <label class="switch">
+                <input id="toggle-small-islands" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-hydrology">Akarsu & Göller</label>
+            <div class="row-controls">
+              <button type="button" class="swatch-btn mini-swatch" data-color-target="water">
+                <span class="swatch-preview" id="preview-water" style="background: #0284c7;"></span>
+              </button>
+              <label class="switch">
+                <input id="toggle-hydrology" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-faults">Levha / Fay Hatları</label>
+            <div class="row-controls">
+              <button type="button" class="swatch-btn mini-swatch" data-color-target="fault">
+                <span class="swatch-preview" id="preview-fault" style="background: #dc2626;"></span>
+              </button>
+              <label class="switch">
+                <input id="toggle-faults" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-mountains">Dağ Sıraları</label>
+            <div class="row-controls">
+              <button type="button" class="swatch-btn mini-swatch" data-color-target="mountain">
+                <span class="swatch-preview" id="preview-mountain" style="background: #78350f;"></span>
+              </button>
+              <label class="switch">
+                <input id="toggle-mountains" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-oceans">Okyanus & Denizler</label>
+            <div class="row-controls">
+              <button type="button" class="swatch-btn mini-swatch" data-color-target="ocean">
+                <span class="swatch-preview" id="preview-ocean" style="background: #bae6fd;"></span>
+              </button>
+              <label class="switch">
+                <input id="toggle-oceans" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-grid">Koordinat Ağı</label>
+            <div class="row-controls">
+              <button type="button" class="swatch-btn mini-swatch" data-color-target="grid">
+                <span class="swatch-preview" id="preview-grid" style="background: #64748b;"></span>
+              </button>
+              <label class="switch">
+                <input id="toggle-grid" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ülke İsim Katmanları -->
+        <div class="separator">
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-all-names">Tüm Ülke İsimleri</label>
+            <div class="row-controls">
+              <input id="all-name-size" type="number" class="mini-number" value="8" min="4" max="30" title="Yazı Boyutu (Punto)">
+              <button type="button" class="swatch-btn mini-swatch" data-color-target="allNames">
+                <span class="swatch-preview" id="preview-allNames" style="background: #000000;"></span>
+              </button>
+              <label class="switch">
+                <input id="toggle-all-names" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-selected-names">Seçili Ülke İsimleri</label>
+            <div class="row-controls">
+              <input id="selected-name-size" type="number" class="mini-number" value="10" min="4" max="30" title="Yazı Boyutu (Punto)">
+              <button type="button" class="swatch-btn mini-swatch" data-color-target="selectedNames">
+                <span class="swatch-preview" id="preview-selectedNames" style="background: #000000;"></span>
+              </button>
+              <label class="switch">
+                <input id="toggle-selected-names" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
         </div>
       </div>
-
-      <!-- Ülke Arama ve Liste -->
+      
+      <!-- 4. Kart: Ülke Arama ve Liste -->
       <div class="card country-list-card">
         <h2 class="card-title">Ülke Listesi</h2>
         <input id="search-input" type="search" placeholder="Ülke ara...">
@@ -262,55 +475,50 @@
       <div class="guide-grid">
         
         <div class="guide-block">
-          <h3>1. Metin & Romen Rakamı</h3>
+          <h3>1. Metin & Romen Rakamı Ekle</h3>
           <ul>
             <li>İstediğiniz metni, harfi veya Romen rakamını yazıp <strong>Ekle</strong> butonuna basın.</li>
-            <li>Eklenen metin haritada belirir; fareyle tutarak istenen kıtaya/ülkeye sürükleyebilirsiniz.</li>
-            <li>Yazı boyutunu ve rengini panelden özelleştirebilirsiniz.</li>
-            <li>Ekrandan kaldırmak için metnin üzerine <strong>çift tıklayın</strong>.</li>
+            <li>Eklenen metin haritanın altındaki boş alanda belirir; fareyle tutup istediğiniz kıtaya veya ülkeye sürükleyebilirsiniz.</li>
+            <li>Renk kutusuna tıklayarak açılan pencereden RGB, HEX veya Renksiz seçeneğini belirleyebilirsiniz.</li>
+            <li>Ekrandan kaldırmak istediğiniz metnin üzerine <strong>çift tıklamanız</strong> yeterlidir.</li>
           </ul>
         </div>
 
         <div class="guide-block">
           <h3>2. Şekil & İşaret Ekle</h3>
           <ul>
-            <li>Daire, üçgen, kare, beşgen, elips veya yıldız simgeleri ekleyebilirsiniz.</li>
-            <li>Şekilleri haritanın üzerinde istediğiniz coğrafi konuma sürükleyin.</li>
-            <li>Şekil rengi ve boyutunu paneldeki ayar kutularından değiştirebilirsiniz.</li>
-            <li>Silmek istediğiniz şeklin üzerine <strong>çift tıklayın</strong>.</li>
+            <li>Daire, üçgen, kare, beşgen, elips veya yıldız butonlarına basarak haritaya simge ekleyebilirsiniz.</li>
+            <li>Tüm şekiller fareyle harita üzerinde istenen bölgeye veya merkeze kolayca sürüklenebilir.</li>
+            <li>Şekil rengi kutusundan dolgu rengini veya şeffaf (renksiz) dolguyu seçebilirsiniz.</li>
+            <li>Yanlış eklenen veya fazla olan şekilleri silmek için üzerine <strong>çift tıklayın</strong>.</li>
           </ul>
         </div>
 
         <div class="guide-block">
-          <h3>3. Renk & Görünürlük</h3>
+          <h3>3. Fiziki & Beşeri Katmanlar</h3>
           <ul>
-            <li><strong>Varsayılan Ülke:</strong> Seçilmemiş tüm ülkelerin zemin rengini değiştirir.</li>
-            <li><strong>Seçili Ülke Rengi:</strong> Tıklayacağınız ülkelerin boyanacağı rengi ayarlar.</li>
-            <li><strong>Sınır Çizgileri:</strong> Ülke sınırlarını gizleyebilir veya çizgi rengini belirleyebilirsiniz.</li>
-            <li><strong>Ülke İsimleri:</strong> Sadece boyadığınız ülkelerin isimlerini açabilir, sürükleyip renk ve punto ayarı yapabilirsiniz.</li>
+            <li><strong>Küçük Ada Ülkeleri:</strong> Harita kalabalığını önlemek için varsayılan olarak gizlidir; tek anahtarla açıp kapatabilirsiniz.</li>
+            <li><strong>Akarsu, Fay & Dağlar:</strong> Dünya ana akarsularını, büyük gölleri, aktif deprem/fay kuşaklarını ve büyük sıradağları (Alp-Himalaya, And, Kayalık vb.) açıp renklendirebilirsiniz.</li>
+            <li><strong>Okyanus & Koordinatlar:</strong> Okyanus zeminini renklendirip okyanus isimlerini sürükleyebilir; Ekvator, dönenceler, kutup daireleri ve başlangıç meridyeni ağını gösterebilirsiniz.</li>
           </ul>
         </div>
 
         <div class="guide-block">
           <h3>4. Ülke Seçimi & İndirme</h3>
           <ul>
-            <li>Ülkeleri haritadan veya <strong>Ülke Listesi</strong> arama kutusundan seçebilirsiniz.</li>
-            <li><strong>Çıktı Genişliği:</strong> Çıktının fiziksel baskı boyutunu (cm) girin.</li>
-            <li><strong>SVG (Vektör):</strong> Grafik programlarında (Illustrator, InDesign) düzenlenebilir vektör formatında indirir.</li>
-            <li><strong>PNG / JPEG:</strong> Sunumlar ve sınav soruları için yüksek çözünürlüklü resim indirir.</li>
+            <li>Ülkeleri doğrudan harita üzerinden veya <strong>Ülke Listesi</strong> arama kutusundan seçip renklendirebilirsiniz.</li>
+            <li><strong>SVG (Vektör):</strong> Adobe Illustrator / InDesign'da katman katman düzenlemek için vektörel indirir.</li>
+            <li><strong>PNG / JPEG:</strong> Sunumlar ve sınav kağıtları için yüksek çözünürlüklü (20 cm - 600 DPI) görsel çıktısı verir.</li>
           </ul>
         </div>
 
       </div>
     </section>
 
-   
-<!-- 3. ALT KISIM: İndirme ve Genişlik Kontrolleri -->
+    <!-- 3. ALT KISIM: İndirme Kontrolleri -->
     <footer>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <label for="export-width" style="font-size: 12px; font-weight: 600;">Çıktı Genişliği (cm):</label>
-        <input id="export-width" type="number" placeholder="12" min="2" max="300" style="width: 64px; text-align: center;">
-        <span style="font-size: 12px; color: #6b7280;">(Boş kalırsa varsayılan: 12 cm)</span>
+      <div style="font-size: 12px; color: #64748b; font-weight: 500;">
+        Yüksek çözünürlüklü baskı ve vektör formatlarında doğrudan indirebilirsiniz.
       </div>
 
       <div class="footer-right">
@@ -319,45 +527,131 @@
           <button id="download-png" class="btn btn-danger" style="padding: 10px 20px;">PNG İndir</button>
           <button id="download-jpeg" class="btn btn-primary" style="padding: 10px 20px;">JPEG İndir</button>
         </div>
-      
         <div id="version-info" class="version-badge">Sürüm bilgisi yükleniyor...</div>
       </div>
     </footer>
 
   </div>
 
-  
+  <!-- ÖZEL RENK SEÇİCİ PENCERESİ (ADOBE TARZI) -->
+  <div id="cp-overlay" class="cp-overlay">
+    <div class="cp-dialog">
+      <div class="cp-header">
+        <span id="cp-title">Renk Seçici</span>
+        <span style="font-size: 11px; color: #94a3b8;">RGB / HEX / Renksiz</span>
+      </div>
+      <div class="cp-body">
+        <div id="cp-sv-box" class="cp-sv-box">
+          <div id="cp-sv-cursor" class="cp-sv-cursor"></div>
+        </div>
+        <div id="cp-hue-bar" class="cp-hue-bar">
+          <div id="cp-hue-cursor" class="cp-hue-cursor"></div>
+        </div>
+        <div class="cp-controls">
+          <div class="cp-preview-row">
+            <div id="cp-preview-box" class="cp-preview-box"></div>
+            <button type="button" id="cp-none-swatch" class="cp-none-swatch" title="Renksiz (Şeffaf)"></button>
+          </div>
+          <div class="cp-field"><label>R:</label><input id="cp-r" type="number" min="0" max="255" value="210"></div>
+          <div class="cp-field"><label>G:</label><input id="cp-g" type="number" min="0" max="255" value="40"></div>
+          <div class="cp-field"><label>B:</label><input id="cp-b" type="number" min="0" max="255" value="40"></div>
+          <div class="cp-field"><label>#:</label><input id="cp-hex" type="text" maxlength="6" value="D22828"></div>
+        </div>
+      </div>
+      <div class="cp-footer">
+        <button type="button" id="cp-cancel" class="cp-btn cp-btn-cancel">İptal</button>
+        <button type="button" id="cp-ok" class="cp-btn cp-btn-ok">Tamam</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const basePicker = document.getElementById("base-color");
-    const selectedPicker = document.getElementById("selected-color");
-    const boundaryPicker = document.getElementById("boundary-color");
-    const nameColorPicker = document.getElementById("country-name-color");
-    const nameSizeInput = document.getElementById("country-name-size");
-    const toggleBoundaryBtn = document.getElementById("toggle-boundaries");
-    const toggleNamesBtn = document.getElementById("toggle-country-names");
+    // Renk Durum Deposu
+    const colorState = {
+      base: "#cccccc",
+      selected: "#d22828",
+      boundary: "#000000",
+      water: "#0284c7",
+      fault: "#dc2626",
+      mountain: "#78350f",
+      ocean: "#bae6fd",
+      grid: "#64748b",
+      allNames: "#000000",
+      selectedNames: "#000000",
+      label: "#d22828",
+      shape: "#d22828"
+    };
+
+    const colorTitles = {
+      base: "Harita Rengi Seç",
+      selected: "Seçili Ülke Rengi Seç",
+      boundary: "Ülke Sınır Çizgisi Rengi Seç",
+      water: "Akarsu & Göl Rengi Seç",
+      fault: "Levha / Fay Hatları Rengi Seç",
+      mountain: "Dağ Sıraları Rengi Seç",
+      ocean: "Okyanus & Deniz Rengi Seç",
+      grid: "Koordinat Ağı Rengi Seç",
+      allNames: "Tüm Ülke İsimleri Rengi Seç",
+      selectedNames: "Seçili Ülke İsimleri Rengi Seç",
+      label: "Metin & Romen Rakamı Rengi Seç",
+      shape: "Şekil Rengi Seç"
+    };
+
+    // Referanslar
+    const allNameSizeInput = document.getElementById("all-name-size");
+    const selNameSizeInput = document.getElementById("selected-name-size");
+    const labelSizeInput = document.getElementById("label-size");
+    const shapeSizeInput = document.getElementById("shape-size");
+
+    const toggleBoundarySwitch = document.getElementById("toggle-boundaries");
+    const toggleSmallIslandsSwitch = document.getElementById("toggle-small-islands");
+    const toggleHydrologySwitch = document.getElementById("toggle-hydrology");
+    const toggleFaultsSwitch = document.getElementById("toggle-faults");
+    const toggleMountainsSwitch = document.getElementById("toggle-mountains");
+    const toggleOceansSwitch = document.getElementById("toggle-oceans");
+    const toggleGridSwitch = document.getElementById("toggle-grid");
+    const toggleAllNamesSwitch = document.getElementById("toggle-all-names");
+    const toggleSelectedNamesSwitch = document.getElementById("toggle-selected-names");
+
     const listContainer = document.getElementById("country-list");
     const countDisplay = document.getElementById("selected-count");
     const tooltip = document.getElementById("tooltip");
     const container = document.getElementById("svg-container");
 
-    const labelSizeInput = document.getElementById("label-size");
-    const labelColorPicker = document.getElementById("label-color");
-    const shapeSizeInput = document.getElementById("shape-size");
-    const shapeColorPicker = document.getElementById("shape-color");
+    // Durum Değişkenleri
+    let showBoundaries = false;
+    let showSmallIslands = false;
+    let showHydrology = false;
+    let showFaults = false;
+    let showMountains = false;
+    let showOceans = false;
+    let showGrid = false;
+    let showAllNames = false;
+    let showSelectedNames = false;
 
-    let showBoundaries = true;
-    let showCountryNames = false;
+    let hydrologyLoaded = false;
+    let faultsLoaded = false;
+    let mountainsLoaded = false;
+    let oceansBuilt = false;
+    let gridBuilt = false;
     
     const selectedCountryColors = new Map();
     const countryMap = new Map();
 
     let svgElement = null;
+    let worldClipPath = null;
+    let oceansBgGroup = null;
     let pathGroup = null;
-    let autoNamesGroup = null;
+    let mountainsGroup = null;
+    let hydrologyGroup = null;
+    let faultsGroup = null;
+    let gridGroup = null;
+    let oceanLabelsGroup = null;
+    let allNamesGroup = null;
+    let selectedNamesGroup = null;
     let labelGroup = null;
 
-    let initialViewBox = { x: 0, y: 0, w: 1000, h: 500 };
+    let initialViewBox = { x: -45, y: -25, w: 1090, h: 550 };
     let currentViewBox = { ...initialViewBox };
 
     const trKey = str => String(str || "").toLocaleLowerCase("tr-TR").trim();
@@ -372,10 +666,222 @@
       "Romania": "Romanya", "Ukraine": "Ukrayna", "Poland": "Polonya", "Netherlands": "Hollanda",
       "Belgium": "Belçika", "Sweden": "İsveç", "Norway": "Norveç", "Finland": "Finlandiya",
       "Argentina": "Arjantin", "Mexico": "Meksika", "South Africa": "Güney Afrika", "Kazakhstan": "Kazakistan",
-      "Uzbekistan": "Özbekistan", "Turkmenistan": "Türkmenistan", "Pakistan": "Pakistan", "Afghanistan": "Afganistan"
+      "Uzbekistan": "Özbekistan", "Turkmenistan": "Türkmenistan", "Pakistan": "Pakistan", "Afghanistan": "Afganistan",
+      "Indonesia": "Endonezya", "Malaysia": "Malezya", "Thailand": "Tayland", "Vietnam": "Vietnam",
+      "South Korea": "Güney Kore", "North Korea": "Kuzey Kore", "Mongolia": "Moğolistan", "Algeria": "Cezayir",
+      "Libya": "Libya", "Morocco": "Fas", "Tunisia": "Tunus", "Nigeria": "Nijerya", "Kenya": "Kenya",
+      "Ethiopia": "Etiyopya", "Sudan": "Sudan", "South Sudan": "Güney Sudan", "Democratic Republic of the Congo": "Kongo DC",
+      "Angola": "Angola", "Namibia": "Namibya", "Botswana": "Botsvana", "Madagascar": "Madagaskar",
+      "Chile": "Şili", "Peru": "Peru", "Colombia": "Kolombiya", "Venezuela": "Venezuela", "Bolivia": "Bolivya",
+      "New Zealand": "Yeni Zelanda", "Greenland": "Grönland", "Iceland": "İzlanda", "Ireland": "İrlanda",
+      "Portugal": "Portekiz", "Switzerland": "İsviçre", "Austria": "Avusturya", "Czechia": "Çekya",
+      "Czech Republic": "Çekya", "Hungary": "Macaristan", "Serbia": "Sırbistan", "Croatia": "Hırvatistan",
+      "Bosnia and Herzegovina": "Bosna-Hersek", "Albania": "Arnavutluk", "North Macedonia": "Kuzey Makedonya",
+      "Denmark": "Danimarka", "Estonia": "Estonya", "Latvia": "Letonya", "Lithuania": "Litvanya",
+      "Belarus": "Belarus", "Moldova": "Moldova", "Armenia": "Ermenistan", "Jordan": "Ürdün",
+      "Lebanon": "Lübnan", "Israel": "İsrail", "Palestine": "Filistin", "Yemen": "Yemen", "Oman": "Umman",
+      "United Arab Emirates": "BAE", "Qatar": "Katar", "Kuwait": "Kuveyt", "Cuba": "Küba", "Antarctica": "Antarktika"
     };
 
-    // GitHub API üzerinden dinamik versiyon ve son güncelleme tarihi çekme
+    const COUNTRY_OFFSETS = {
+      "abd": { dx: 15, dy: 25 },
+      "kanada": { dx: -15, dy: 25 },
+      "rusya": { dx: 0, dy: 15 },
+      "norveç": { dx: -8, dy: 15 },
+      "şili": { dx: -4, dy: 0 },
+      "japonya": { dx: 14, dy: 4 },
+      "endonezya": { dx: 0, dy: 10 },
+      "malezya": { dx: 0, dy: 8 },
+      "ingiltere": { dx: -10, dy: 0 },
+      "yeni zelanda": { dx: 14, dy: 4 },
+      "küba": { dx: 0, dy: -8 }
+    };
+
+    // =========================================================
+    // ÖZEL RENK SEÇİCİ PENCERESİ
+    // =========================================================
+    const cpOverlay = document.getElementById("cp-overlay");
+    const cpTitle = document.getElementById("cp-title");
+    const cpSvBox = document.getElementById("cp-sv-box");
+    const cpSvCursor = document.getElementById("cp-sv-cursor");
+    const cpHueBar = document.getElementById("cp-hue-bar");
+    const cpHueCursor = document.getElementById("cp-hue-cursor");
+    const cpPreviewBox = document.getElementById("cp-preview-box");
+    const cpNoneSwatch = document.getElementById("cp-none-swatch");
+    const cpR = document.getElementById("cp-r");
+    const cpG = document.getElementById("cp-g");
+    const cpB = document.getElementById("cp-b");
+    const cpHex = document.getElementById("cp-hex");
+
+    let activeColorTarget = null;
+    let cpH = 0, cpS = 1, cpV = 1, cpIsNone = false;
+
+    function hsvToRgb(h, s, v) {
+      let c = v * s;
+      let x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      let m = v - c;
+      let r1 = 0, g1 = 0, b1 = 0;
+      if (h < 60) { r1 = c; g1 = x; }
+      else if (h < 120) { r1 = x; g1 = c; }
+      else if (h < 180) { g1 = c; b1 = x; }
+      else if (h < 240) { g1 = x; b1 = c; }
+      else if (h < 300) { r1 = x; b1 = c; }
+      else { r1 = c; b1 = x; }
+      return {
+        r: Math.round((r1 + m) * 255),
+        g: Math.round((g1 + m) * 255),
+        b: Math.round((b1 + m) * 255)
+      };
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      let max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = 60 * (((g - b) / d) % 6);
+        else if (max === g) h = 60 * ((b - r) / d + 2);
+        else h = 60 * ((r - g) / d + 4);
+      }
+      if (h < 0) h += 360;
+      let s = max === 0 ? 0 : d / max;
+      return { h, s, v: max };
+    }
+
+    function rgbToHex(r, g, b) {
+      return [r, g, b].map(x => Math.max(0, Math.min(255, x)).toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function hexToRgb(hex) {
+      hex = hex.replace(/[^0-9A-Fa-f]/g, "");
+      if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+      if (hex.length !== 6) return null;
+      return {
+        r: parseInt(hex.slice(0, 2), 16),
+        g: parseInt(hex.slice(2, 4), 16),
+        b: parseInt(hex.slice(4, 6), 16)
+      };
+    }
+
+    function refreshPickerUI() {
+      const hueRgb = hsvToRgb(cpH, 1, 1);
+      cpSvBox.style.backgroundColor = `rgb(${hueRgb.r}, ${hueRgb.g}, ${hueRgb.b})`;
+      cpSvCursor.style.left = `${cpS * 200}px`;
+      cpSvCursor.style.top = `${(1 - cpV) * 200}px`;
+      cpHueCursor.style.top = `${(cpH / 360) * 200}px`;
+
+      const { r, g, b } = hsvToRgb(cpH, cpS, cpV);
+      const hex = rgbToHex(r, g, b);
+      cpR.value = r;
+      cpG.value = g;
+      cpB.value = b;
+      cpHex.value = hex;
+
+      cpNoneSwatch.classList.toggle("active", cpIsNone);
+      cpPreviewBox.classList.toggle("is-none", cpIsNone);
+      if (!cpIsNone) cpPreviewBox.style.background = `#${hex}`;
+    }
+
+    function openColorPicker(targetKey) {
+      activeColorTarget = targetKey;
+      cpTitle.textContent = colorTitles[targetKey] || "Renk Seçici";
+      const currentVal = colorState[targetKey];
+      if (currentVal === "none") {
+        cpIsNone = true;
+        cpH = 0; cpS = 0; cpV = 1;
+      } else {
+        cpIsNone = false;
+        const rgb = hexToRgb(currentVal) || { r: 210, g: 40, b: 40 };
+        const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+        cpH = hsv.h; cpS = hsv.s; cpV = hsv.v;
+      }
+      refreshPickerUI();
+      cpOverlay.classList.add("open");
+    }
+
+    function handleSvMove(e) {
+      const rect = cpSvBox.getBoundingClientRect();
+      cpS = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      cpV = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
+      cpIsNone = false;
+      refreshPickerUI();
+    }
+    cpSvBox.onmousedown = (e) => {
+      handleSvMove(e);
+      const onMove = (ev) => handleSvMove(ev);
+      const onUp = () => { document.removeEventListener("mousemove", onMove); document.removeEventListener("mouseup", onUp); };
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    };
+
+    function handleHueMove(e) {
+      const rect = cpHueBar.getBoundingClientRect();
+      cpH = Math.max(0, Math.min(359.9, ((e.clientY - rect.top) / rect.height) * 360));
+      cpIsNone = false;
+      refreshPickerUI();
+    }
+    cpHueBar.onmousedown = (e) => {
+      handleHueMove(e);
+      const onMove = (ev) => handleHueMove(ev);
+      const onUp = () => { document.removeEventListener("mousemove", onMove); document.removeEventListener("mouseup", onUp); };
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    };
+
+    [cpR, cpG, cpB].forEach(inp => {
+      inp.oninput = () => {
+        const r = Math.max(0, Math.min(255, parseInt(cpR.value || 0, 10)));
+        const g = Math.max(0, Math.min(255, parseInt(cpG.value || 0, 10)));
+        const b = Math.max(0, Math.min(255, parseInt(cpB.value || 0, 10)));
+        const hsv = rgbToHsv(r, g, b);
+        cpH = hsv.h; cpS = hsv.s; cpV = hsv.v;
+        cpIsNone = false;
+        refreshPickerUI();
+      };
+    });
+
+    cpHex.oninput = () => {
+      const rgb = hexToRgb(cpHex.value);
+      if (rgb) {
+        const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+        cpH = hsv.h; cpS = hsv.s; cpV = hsv.v;
+        cpIsNone = false;
+        refreshPickerUI();
+      }
+    };
+
+    cpNoneSwatch.onclick = () => {
+      cpIsNone = !cpIsNone;
+      refreshPickerUI();
+    };
+
+    document.getElementById("cp-cancel").onclick = () => cpOverlay.classList.remove("open");
+    cpOverlay.onclick = (e) => { if (e.target === cpOverlay) cpOverlay.classList.remove("open"); };
+
+    document.getElementById("cp-ok").onclick = () => {
+      if (activeColorTarget) {
+        const { r, g, b } = hsvToRgb(cpH, cpS, cpV);
+        const newVal = cpIsNone ? "none" : `#${rgbToHex(r, g, b)}`;
+        colorState[activeColorTarget] = newVal;
+
+        const previewEl = document.getElementById(`preview-${activeColorTarget}`);
+        if (previewEl) {
+          previewEl.classList.toggle("is-none", newVal === "none");
+          if (newVal !== "none") previewEl.style.background = newVal;
+        }
+        updateStyles();
+      }
+      cpOverlay.classList.remove("open");
+    };
+
+    document.querySelectorAll(".swatch-btn").forEach(btn => {
+      btn.onclick = () => openColorPicker(btn.getAttribute("data-color-target"));
+    });
+
+    // =========================================================
+    // GİTHUB DİNAMİK SÜRÜM BİLGİSİ
+    // =========================================================
     (async function loadGitHubVersion() {
       const badge = document.getElementById("version-info");
       if (!badge) return;
@@ -390,22 +896,40 @@
           badge.textContent = `v1.${commits.length} • Son Güncelleme: ${formattedDate}`;
         }
       } catch {
-        badge.textContent = "v1.2 • Güncel Sürüm";
+        badge.textContent = "v1.4 • Güncel Sürüm";
       }
     })();
 
-    
-    function getCountryCenter(geometry) {
+    // =========================================================
+    // KOORDİNAT, ALAN FİLTRESİ & GEOJSON YARDIMCILARI
+    // =========================================================
+    const lonToX = lon => (lon + 180) * (1000 / 360);
+    const latToY = lat => (90 - lat) * (500 / 180);
+
+    function calcRingArea(ring) {
+      let area = 0;
+      for (let i = 0; i < ring.length - 1; i++) {
+        area += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+      }
+      return Math.abs(area) / 2;
+    }
+
+    function getCountryTotalArea(geometry) {
+      if (geometry.type === "Polygon") {
+        return calcRingArea(geometry.coordinates[0]);
+      }
+      if (geometry.type === "MultiPolygon") {
+        return geometry.coordinates.reduce((sum, poly) => sum + calcRingArea(poly[0]), 0);
+      }
+      return 0;
+    }
+
+    function getVisualCenter(key, geometry) {
       let targetPolygon = geometry.coordinates;
       if (geometry.type === "MultiPolygon") {
         let maxArea = 0;
         geometry.coordinates.forEach(poly => {
-          let pts = poly[0];
-          let area = 0;
-          for (let i = 0; i < pts.length - 1; i++) {
-            area += pts[i][0] * pts[i+1][1] - pts[i+1][0] * pts[i][1];
-          }
-          area = Math.abs(area) / 2;
+          const area = calcRingArea(poly[0]);
           if (area > maxArea) {
             maxArea = area;
             targetPolygon = [poly[0]];
@@ -415,22 +939,55 @@
 
       let totalX = 0, totalY = 0, count = 0;
       targetPolygon[0].forEach(coord => {
-        totalX += (coord[0] + 180) * (1000 / 360);
-        totalY += (90 - coord[1]) * (500 / 180);
+        totalX += lonToX(coord[0]);
+        totalY += latToY(coord[1]);
         count++;
       });
 
-      return { x: totalX / count, y: totalY / count };
+      let cx = totalX / count;
+      let cy = totalY / count;
+
+      if (COUNTRY_OFFSETS[key]) {
+        cx += COUNTRY_OFFSETS[key].dx;
+        cy += COUNTRY_OFFSETS[key].dy;
+      }
+
+      return { x: cx, y: cy };
     }
 
-    function geoJsonToSvgPath(geometry) {
+    function geoJsonToSvgPath(geometry, filterTinyIslands = false) {
       let d = "";
+      if (geometry.type === "LineString") {
+        geometry.coordinates.forEach((coord, i) => {
+          const x = lonToX(coord[0]);
+          const y = latToY(coord[1]);
+          d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
+        });
+        return d;
+      }
+      if (geometry.type === "MultiLineString") {
+        geometry.coordinates.forEach(line => {
+          line.forEach((coord, i) => {
+            const x = lonToX(coord[0]);
+            const y = latToY(coord[1]);
+            d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
+          });
+        });
+        return d;
+      }
       const coords = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
-      coords.forEach(polygon => {
+      const totalArea = filterTinyIslands ? getCountryTotalArea(geometry) : 0;
+
+      coords.forEach((polygon, idx) => {
+        // Büyük ülkelerin okyanus ortasındaki çok ufak adacıklarını temizle (en büyük parçayı koru)
+        if (filterTinyIslands && geometry.type === "MultiPolygon" && idx > 0) {
+          const polyArea = calcRingArea(polygon[0]);
+          if (polyArea < 0.35 && polyArea < totalArea * 0.02) return;
+        }
         polygon.forEach(ring => {
           ring.forEach((coord, i) => {
-            const x = (coord[0] + 180) * (1000 / 360);
-            const y = (90 - coord[1]) * (500 / 180);
+            const x = lonToX(coord[0]);
+            const y = latToY(coord[1]);
             d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
           });
           d += " Z ";
@@ -439,39 +996,360 @@
       return d;
     }
 
+    // 1. DÜNYA HİDROGRAFYA (Büyük Akarsular & Göller)
+    async function loadHydrologyData() {
+      if (hydrologyLoaded || !hydrologyGroup) return;
+      hydrologyLoaded = true;
+
+      try {
+        const [riversRes, lakesRes] = await Promise.all([
+          fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_rivers_lake_centerlines.geojson"),
+          fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_lakes.geojson")
+        ]);
+
+        if (riversRes.ok) {
+          const riversData = await riversRes.json();
+          riversData.features.forEach(f => {
+            if (!f.geometry) return;
+            const dStr = geoJsonToSvgPath(f.geometry, false);
+            if (!dStr) return;
+            const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("d", dStr);
+            p.setAttribute("fill", "none");
+            p.setAttribute("stroke", colorState.water);
+            p.setAttribute("stroke-width", "1.1");
+            p.setAttribute("class", "hydro-river");
+            hydrologyGroup.appendChild(p);
+          });
+        }
+
+        if (lakesRes.ok) {
+          const lakesData = await lakesRes.json();
+          lakesData.features.forEach(f => {
+            if (!f.geometry) return;
+            const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("d", geoJsonToSvgPath(f.geometry, false));
+            p.setAttribute("fill", colorState.water);
+            p.setAttribute("stroke", colorState.water);
+            p.setAttribute("stroke-width", "0.6");
+            p.setAttribute("class", "hydro-lake");
+            hydrologyGroup.appendChild(p);
+          });
+        }
+        updateStyles();
+      } catch (err) {
+        console.warn("Hidrografya verisi yüklenemedi:", err);
+      }
+    }
+
+    // 2. AKTİF FAY / DEPREM KUŞAKLARI (Pasifik Ateş Çemberi, Alp-Himalaya, Doğu Afrika Rifti, Atlantik Sırtı)
+    function loadFaultsData() {
+      if (faultsLoaded || !faultsGroup) return;
+      faultsLoaded = true;
+
+      const tectonicBelts = [
+        // Pasifik Ateş Çemberi (Batı Amerika)
+        [[-165, 55], [-150, 61], [-138, 59], [-125, 49], [-122, 38], [-115, 32], [-105, 20], [-92, 14], [-80, 5], [-78, -5], [-71, -18], [-71, -33], [-74, -46], [-70, -55]],
+        // Pasifik Ateş Çemberi (Doğu Asya - Okyanusya)
+        [[160, 55], [150, 46], [142, 38], [135, 33], [122, 24], [122, 14], [127, 2], [140, -5], [155, -8], [168, -16], [178, -22], [175, -38], [170, -45]],
+        // Alp - Himalaya Deprem Kuşağı
+        [[-10, 36], [5, 44], [14, 46], [20, 41], [27, 40.5], [36, 38], [44, 38.5], [52, 36], [62, 34], [74, 35], [85, 28], [95, 26], [96, 16], [100, 2], [108, -7], [120, -8.5]],
+        // Doğu Afrika Rift Vadisi
+        [[36, 32], [35, 25], [39, 14], [40, 8], [37, -1], [35, -10], [34, -18]],
+        // Orta Atlantik Sırtı
+        [[-28, 70], [-19, 64], [-29, 52], [-30, 38], [-42, 22], [-44, 10], [-25, 0], [-14, -15], [-13, -35], [-15, -52]]
+      ];
+
+      tectonicBelts.forEach(line => {
+        let d = "";
+        line.forEach((c, i) => {
+          const x = lonToX(c[0]);
+          const y = latToY(c[1]);
+          d += i === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        });
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", d);
+        p.setAttribute("fill", "none");
+        p.setAttribute("stroke", colorState.fault);
+        p.setAttribute("stroke-width", "1.4");
+        p.setAttribute("stroke-dasharray", "4 2.5");
+        p.setAttribute("class", "fault-line");
+        faultsGroup.appendChild(p);
+      });
+      updateStyles();
+    }
+
+    // 3. DÜNYA DAĞ SIRALARI (Kartografik Sıra Üçgen Zirveler ▲▲▲)
+    function loadMountainsData() {
+      if (mountainsLoaded || !mountainsGroup) return;
+      mountainsLoaded = true;
+
+      const mountainRanges = [
+        // Kayalık Dağları (Kuzey Amerika)
+        [[-145, 62], [-130, 56], [-118, 49], [-111, 42], [-106, 36], [-103, 28]],
+        // Apalaş Dağları
+        [[-84, 35], [-79, 39], [-73, 44]],
+        // And Dağları (Güney Amerika)
+        [[-74, 8], [-77, -3], [-75, -12], [-69, -20], [-70, -32], [-72, -45], [-70, -53]],
+        // Alpler & Karpatlar
+        [[6, 45.5], [11, 47], [15, 47.5], [22, 48], [25, 45.5]],
+        // İskandinav Dağları
+        [[7, 61], [13, 65], [19, 69]],
+        // Ural Dağları
+        [[59, 66], [59, 60], [58, 54]],
+        // Kafkaslar & Anadolu Dağları
+        [[40, 43.5], [47, 41.5]],
+        [[30, 41], [41, 40.5]],
+        [[30, 37], [42, 38]],
+        // Zagros & Elbruz Dağları
+        [[46, 36], [52, 31], [56, 28]],
+        // Himalayalar, Pamir, Tanrı & Altay Dağları
+        [[72, 36], [79, 31], [87, 28], [95, 28.5]],
+        [[73, 40], [82, 42.5], [92, 43]],
+        [[86, 49], [96, 47.5], [105, 46]],
+        // Atlas Dağları (Kuzey Afrika)
+        [[-7, 31.5], [1, 34.5], [8, 36]],
+        // Büyük Suayırıcı Dağları (Avustralya)
+        [[145, -17], [150, -26], [149, -35]]
+      ];
+
+      mountainRanges.forEach(coords => {
+        for (let i = 0; i < coords.length - 1; i++) {
+          const x1 = lonToX(coords[i][0]);
+          const y1 = latToY(coords[i][1]);
+          const x2 = lonToX(coords[i + 1][0]);
+          const y2 = latToY(coords[i + 1][1]);
+
+          const dist = Math.hypot(x2 - x1, y2 - y1);
+          const step = 10;
+          const count = Math.max(1, Math.floor(dist / step));
+
+          for (let j = 0; j < count; j++) {
+            const t = (j + 0.5) / count;
+            const cx = x1 + (x2 - x1) * t;
+            const cy = y1 + (y2 - y1) * t;
+
+            const tri = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+            const w = 3.8;
+            const h = 5.0;
+            tri.setAttribute("points", `${(cx - w).toFixed(1)},${(cy + h * 0.4).toFixed(1)} ${cx.toFixed(1)},${(cy - h * 0.6).toFixed(1)} ${(cx + w).toFixed(1)},${(cy + h * 0.4).toFixed(1)}`);
+            tri.setAttribute("fill", colorState.mountain);
+            tri.setAttribute("class", "mountain-peak");
+            mountainsGroup.appendChild(tri);
+          }
+        }
+      });
+      updateStyles();
+    }
+
+    // 4. OKYANUS & DENİZLER KATMANI
+    function buildOceansLayer() {
+      if (oceansBuilt || !oceansBgGroup || !oceanLabelsGroup) return;
+      oceansBuilt = true;
+
+      const oceanRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      oceanRect.setAttribute("x", 0);
+      oceanRect.setAttribute("y", 0);
+      oceanRect.setAttribute("width", 1000);
+      oceanRect.setAttribute("height", 500);
+      oceanRect.setAttribute("fill", colorState.ocean);
+      oceanRect.setAttribute("class", "ocean-bg-rect");
+      oceansBgGroup.appendChild(oceanRect);
+
+      const oceanLabels = [
+        { name: "BÜYÜK (PASİFİK)\nOKYANUSU", lon: -145, lat: 8, size: "11" },
+        { name: "BÜYÜK (PASİFİK)\nOKYANUSU", lon: 162, lat: 12, size: "10" },
+        { name: "ATLAS\nOKYANUSU", lon: -32, lat: 24, size: "11" },
+        { name: "ATLAS\nOKYANUSU", lon: -18, lat: -22, size: "10" },
+        { name: "HİNT\nOKYANUSU", lon: 76, lat: -16, size: "11" },
+        { name: "KUZEY BUZ DENİZİ", lon: 0, lat: 82, size: "9.5" },
+        { name: "GÜNEY OKYANUSU", lon: 20, lat: -62, size: "9.5" },
+        { name: "Akdeniz", lon: 17, lat: 35, size: "7.5" }
+      ];
+
+      oceanLabels.forEach(item => {
+        const lines = item.name.split("\n");
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "ocean-label");
+        g.setAttribute("transform", "translate(0, 0)");
+
+        const baseX = lonToX(item.lon);
+        const baseY = latToY(item.lat);
+
+        lines.forEach((lineText, idx) => {
+          const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          t.setAttribute("x", baseX);
+          t.setAttribute("y", baseY + idx * (parseFloat(item.size) + 2));
+          t.setAttribute("font-size", item.size);
+          t.setAttribute("font-family", "Helvetica");
+          t.setAttribute("font-weight", "bold");
+          t.setAttribute("fill", "#000000");
+          t.setAttribute("text-anchor", "middle");
+          t.textContent = lineText;
+          g.appendChild(t);
+        });
+
+        makeInteractive(g);
+        oceanLabelsGroup.appendChild(g);
+      });
+
+      updateStyles();
+    }
+
+    // 5. KOORDİNAT AĞI (Ekvator, Dönenceler, Kutup Daireleri & Meridyenler)
+    function buildCoordinateGrid() {
+      if (gridBuilt || !gridGroup) return;
+      gridBuilt = true;
+
+      const lons = [-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150];
+      const lats = [
+        { lat: 66.5, label: "66°33'K", special: false },
+        { lat: 45, label: "45°K", special: false },
+        { lat: 23.5, label: "23°27'K", special: false },
+        { lat: 0, label: "0° Ekvator", special: true },
+        { lat: -23.5, label: "23°27'G", special: false },
+        { lat: -45, label: "45°G", special: false },
+        { lat: -66.5, label: "66°33'G", special: false }
+      ];
+
+      // Boylam Çizgileri
+      lons.forEach(lon => {
+        const x = lonToX(lon);
+        const isPrime = lon === 0;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x);
+        line.setAttribute("y1", 0);
+        line.setAttribute("x2", x);
+        line.setAttribute("y2", 500);
+        line.setAttribute("stroke", colorState.grid);
+        line.setAttribute("stroke-width", isPrime ? "1.1" : "0.65");
+        if (!isPrime) line.setAttribute("stroke-dasharray", "3 3");
+        line.setAttribute("class", "coord-line");
+        gridGroup.appendChild(line);
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", x);
+        label.setAttribute("y", -5);
+        label.setAttribute("font-size", "8.5");
+        label.setAttribute("font-family", "Helvetica");
+        label.setAttribute("font-weight", "bold");
+        label.setAttribute("fill", colorState.grid);
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("class", "coord-text");
+        label.textContent = lon === 0 ? "0°" : (lon < 0 ? `${Math.abs(lon)}°B` : `${lon}°D`);
+        gridGroup.appendChild(label);
+      });
+
+      // Enlem Çizgileri
+      lats.forEach(item => {
+        const y = latToY(item.lat);
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", 0);
+        line.setAttribute("y1", y);
+        line.setAttribute("x2", 1000);
+        line.setAttribute("y2", y);
+        line.setAttribute("stroke", colorState.grid);
+        line.setAttribute("stroke-width", item.special ? "1.1" : "0.65");
+        if (!item.special) line.setAttribute("stroke-dasharray", "3 3");
+        line.setAttribute("class", "coord-line");
+        gridGroup.appendChild(line);
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", -5);
+        label.setAttribute("y", y + 3);
+        label.setAttribute("font-size", "8.5");
+        label.setAttribute("font-family", "Helvetica");
+        label.setAttribute("font-weight", "bold");
+        label.setAttribute("fill", colorState.grid);
+        label.setAttribute("text-anchor", "end");
+        label.setAttribute("class", "coord-text");
+        label.textContent = item.label;
+        gridGroup.appendChild(label);
+      });
+
+      updateStyles();
+    }
+
     function updateStyles() {
       if (!svgElement) return;
 
+      const defaultFill = colorState.base;
+      const boundaryCol = colorState.boundary;
+
       countryMap.forEach((entry, key) => {
         const isSelected = selectedCountryColors.has(key);
-        const fillColor = isSelected ? selectedCountryColors.get(key) : basePicker.value;
+        const fillColor = isSelected ? selectedCountryColors.get(key) : defaultFill;
+        const isVisible = !entry.isSmallIsland || showSmallIslands;
+
+        entry.path.style.display = isVisible ? "block" : "none";
+        entry.button.style.display = (isVisible && entry.matchesSearch) ? "flex" : "none";
 
         entry.path.setAttribute("fill", fillColor);
         
-        if (showBoundaries) {
-          entry.path.setAttribute("stroke", boundaryPicker.value);
-          entry.path.setAttribute("stroke-width", "0.6");
+        if (showBoundaries && boundaryCol !== "none") {
+          entry.path.setAttribute("stroke", boundaryCol);
+          entry.path.setAttribute("stroke-width", "0.75");
         } else {
-          entry.path.setAttribute("stroke", fillColor);
-          entry.path.setAttribute("stroke-width", "0.4");
+          entry.path.setAttribute("stroke", fillColor === "none" ? "none" : fillColor);
+          entry.path.setAttribute("stroke-width", "0.45");
+        }
+
+        if (entry.allNameText) {
+          entry.allNameText.style.display = isVisible ? "block" : "none";
+        }
+        if (entry.selectedNameText) {
+          entry.selectedNameText.style.display = (isVisible && isSelected) ? "block" : "none";
         }
 
         entry.button.classList.toggle("is-selected", isSelected);
         const indicator = entry.button.querySelector(".country-color-indicator");
         if (indicator) {
-          indicator.style.background = fillColor;
-        }
-
-        if (entry.nameText) {
-          entry.nameText.style.display = (showCountryNames && isSelected) ? "block" : "none";
+          indicator.classList.toggle("is-none", fillColor === "none");
+          indicator.style.background = fillColor === "none" ? "#ffffff" : fillColor;
         }
       });
 
-      if (autoNamesGroup) {
-        const fontSize = nameSizeInput.value || 11;
-        autoNamesGroup.querySelectorAll(".auto-country-name").forEach(el => {
-          el.setAttribute("fill", nameColorPicker.value);
+      if (hydrologyGroup) {
+        const wCol = colorState.water;
+        hydrologyGroup.querySelectorAll(".hydro-river").forEach(el => el.setAttribute("stroke", wCol));
+        hydrologyGroup.querySelectorAll(".hydro-lake").forEach(el => {
+          el.setAttribute("fill", wCol);
+          el.setAttribute("stroke", wCol);
+        });
+      }
+
+      if (faultsGroup) {
+        faultsGroup.querySelectorAll(".fault-line").forEach(el => el.setAttribute("stroke", colorState.fault));
+      }
+
+      if (mountainsGroup) {
+        mountainsGroup.querySelectorAll(".mountain-peak").forEach(el => el.setAttribute("fill", colorState.mountain));
+      }
+
+      if (oceansBgGroup) {
+        oceansBgGroup.querySelectorAll(".ocean-bg-rect").forEach(el => el.setAttribute("fill", colorState.ocean));
+      }
+
+      if (gridGroup) {
+        gridGroup.querySelectorAll(".coord-line").forEach(el => el.setAttribute("stroke", colorState.grid));
+        gridGroup.querySelectorAll(".coord-text").forEach(el => el.setAttribute("fill", colorState.grid));
+      }
+
+      if (allNamesGroup) {
+        const fontSize = allNameSizeInput.value || 8;
+        allNamesGroup.querySelectorAll(".auto-country-name").forEach(el => {
+          el.setAttribute("fill", colorState.allNames);
           el.setAttribute("font-size", fontSize);
+        });
+      }
+
+      if (selectedNamesGroup) {
+        const selFontSize = selNameSizeInput.value || 10;
+        selectedNamesGroup.querySelectorAll(".selected-country-name").forEach(el => {
+          el.setAttribute("fill", colorState.selectedNames);
+          el.setAttribute("font-size", selFontSize);
         });
       }
 
@@ -482,7 +1360,7 @@
       if (selectedCountryColors.has(key)) {
         selectedCountryColors.delete(key);
       } else {
-        selectedCountryColors.set(key, selectedPicker.value);
+        selectedCountryColors.set(key, colorState.selected);
       }
       updateStyles();
     }
@@ -510,13 +1388,74 @@
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svgElement = svg;
 
+        const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+        worldClipPath = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+        worldClipPath.setAttribute("id", "world-land-clip");
+        defs.appendChild(worldClipPath);
+        svg.appendChild(defs);
+
+        // 0. Katman: Okyanus & Deniz Zemini
+        oceansBgGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        oceansBgGroup.setAttribute("id", "layer-oceans-bg");
+        oceansBgGroup.setAttribute("class", "oceans-bg-layer");
+        oceansBgGroup.style.display = "none";
+        svg.appendChild(oceansBgGroup);
+
+        // 1. Katman: Ülkeler
         pathGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        pathGroup.setAttribute("id", "layer-countries");
         svg.appendChild(pathGroup);
 
-        autoNamesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        svg.appendChild(autoNamesGroup);
+        // 2. Katman: Dağ Sıraları
+        mountainsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        mountainsGroup.setAttribute("id", "layer-mountains");
+        mountainsGroup.setAttribute("class", "mountains-layer");
+        mountainsGroup.style.display = "none";
+        svg.appendChild(mountainsGroup);
 
+        // 3. Katman: Akarsu & Göller
+        hydrologyGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        hydrologyGroup.setAttribute("id", "layer-hydrology");
+        hydrologyGroup.setAttribute("class", "hydrology-layer");
+        hydrologyGroup.setAttribute("clip-path", "url(#world-land-clip)");
+        hydrologyGroup.style.display = "none";
+        svg.appendChild(hydrologyGroup);
+
+        // 4. Katman: Levha / Fay Hatları
+        faultsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        faultsGroup.setAttribute("id", "layer-faults");
+        faultsGroup.setAttribute("class", "faults-layer");
+        faultsGroup.style.display = "none";
+        svg.appendChild(faultsGroup);
+
+        // 5. Katman: Koordinat Ağı
+        gridGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        gridGroup.setAttribute("id", "layer-grid");
+        gridGroup.setAttribute("class", "grid-layer");
+        gridGroup.style.display = "none";
+        svg.appendChild(gridGroup);
+
+        // 6. Katman: Okyanus İsimleri
+        oceanLabelsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        oceanLabelsGroup.setAttribute("id", "layer-ocean-labels");
+        oceanLabelsGroup.style.display = "none";
+        svg.appendChild(oceanLabelsGroup);
+
+        // 7. Katman: Tüm Ülke İsimleri
+        allNamesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        allNamesGroup.setAttribute("id", "layer-all-names");
+        allNamesGroup.style.display = "none";
+        svg.appendChild(allNamesGroup);
+
+        // 8. Katman: Seçili Ülke İsimleri
+        selectedNamesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        selectedNamesGroup.setAttribute("id", "layer-selected-names");
+        selectedNamesGroup.style.display = "none";
+        svg.appendChild(selectedNamesGroup);
+
+        // 9. Katman: Kullanıcı Metin ve Şekilleri
         labelGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        labelGroup.setAttribute("id", "layer-annotations");
         svg.appendChild(labelGroup);
 
         const features = data.features.sort((a, b) => {
@@ -526,12 +1465,24 @@
         });
 
         features.forEach(feature => {
+          if (!feature.geometry) return;
           const rawName = feature.properties.ADMIN || feature.properties.name || "Ülke";
           const name = COUNTRY_TR_NAMES[rawName] || rawName;
           const key = trKey(name);
 
+          // Toplam yüzölçümü 0.9 derece-kareden küçük olan ada devletlerini "Küçük Ada Ülkeleri" grubuna ayır
+          const totalArea = getCountryTotalArea(feature.geometry);
+          const isSmallIsland = totalArea < 0.9;
+
+          const dStr = geoJsonToSvgPath(feature.geometry, true);
+          if (!dStr) return;
+
+          const clipPoly = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          clipPoly.setAttribute("d", dStr);
+          worldClipPath.appendChild(clipPoly);
+
           const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          path.setAttribute("d", geoJsonToSvgPath(feature.geometry));
+          path.setAttribute("d", dStr);
           path.setAttribute("data-name", name);
           path.setAttribute("data-key", key);
 
@@ -549,43 +1500,62 @@
 
           pathGroup.appendChild(path);
 
-          const center = getCountryCenter(feature.geometry);
+          const center = getVisualCenter(key, feature.geometry);
 
-          const nameText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          nameText.setAttribute("class", "auto-country-name");
-          nameText.setAttribute("x", center.x);
-          nameText.setAttribute("y", center.y);
-          nameText.setAttribute("font-size", "11");
-          nameText.setAttribute("text-anchor", "middle");
-          nameText.setAttribute("dominant-baseline", "central");
-          nameText.setAttribute("fill", nameColorPicker.value);
-          nameText.style.display = "none";
-          nameText.textContent = name;
+          // Tüm Ülkeler Etiketi
+          const allNameText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          allNameText.setAttribute("class", "auto-country-name");
+          allNameText.setAttribute("x", center.x);
+          allNameText.setAttribute("y", center.y);
+          allNameText.setAttribute("font-size", "8");
+          allNameText.setAttribute("text-anchor", "middle");
+          allNameText.setAttribute("dominant-baseline", "central");
+          allNameText.setAttribute("fill", colorState.allNames);
+          allNameText.textContent = name;
+          makeInteractive(allNameText);
+          allNamesGroup.appendChild(allNameText);
 
-          makeInteractive(nameText);
-          autoNamesGroup.appendChild(nameText);
+          // Seçili Ülkeler Etiketi
+          const selNameText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          selNameText.setAttribute("class", "selected-country-name");
+          selNameText.setAttribute("x", center.x);
+          selNameText.setAttribute("y", center.y);
+          selNameText.setAttribute("font-size", "10");
+          selNameText.setAttribute("text-anchor", "middle");
+          selNameText.setAttribute("dominant-baseline", "central");
+          selNameText.setAttribute("fill", colorState.selectedNames);
+          selNameText.style.display = "none";
+          selNameText.textContent = name;
+          makeInteractive(selNameText);
+          selectedNamesGroup.appendChild(selNameText);
 
           const btn = document.createElement("button");
           btn.className = "country-row";
-          btn.innerHTML = `<span>${name}</span> <span class="country-color-indicator" style="background:${basePicker.value}"></span>`;
+          btn.innerHTML = `<span>${name}</span> <span class="country-color-indicator" style="background:${colorState.base}"></span>`;
           btn.onclick = () => toggleCountry(key);
           listContainer.appendChild(btn);
 
-          countryMap.set(key, { name, path, button: btn, nameText });
+          countryMap.set(key, {
+            name,
+            path,
+            button: btn,
+            allNameText,
+            selectedNameText: selNameText,
+            isSmallIsland,
+            matchesSearch: true
+          });
         });
 
         container.appendChild(svg);
 
-        const bbox = svg.getBBox();
-        const pad = 10;
-        initialViewBox = { x: bbox.x - pad, y: bbox.y - pad, w: bbox.width + (pad * 2), h: bbox.height + (pad * 2) };
+        initialViewBox = { x: -45, y: -22, w: 1060, h: 555 };
         currentViewBox = { ...initialViewBox };
         applyViewBox();
 
         document.getElementById("loading").classList.add("hidden");
         updateStyles();
       } catch (e) {
-        document.getElementById("loading").textContent = "Harita yüklenemedi. Bağlantıyı kontrol edin.";
+        document.getElementById("loading").textContent = "Harita yüklenemedi. Lütfen bağlantınızı kontrol edin.";
       }
     }
 
@@ -595,6 +1565,7 @@
       }
     }
 
+    // Zoom Kontrolleri
     document.getElementById("zoom-in").onclick = () => {
       const factor = 0.8;
       const nw = currentViewBox.w * factor;
@@ -622,22 +1593,65 @@
       applyViewBox();
     };
 
-    toggleBoundaryBtn.onclick = () => {
-      showBoundaries = !showBoundaries;
-      toggleBoundaryBtn.textContent = showBoundaries ? "Sınırları Gizle" : "Sınırları Göster";
+    // Toggle Switch Olayları
+    toggleBoundarySwitch.onchange = () => {
+      showBoundaries = toggleBoundarySwitch.checked;
       updateStyles();
     };
 
-    toggleNamesBtn.onclick = () => {
-      showCountryNames = !showCountryNames;
-      toggleNamesBtn.textContent = showCountryNames ? "İsimleri Gizle" : "Seçili İsimleri Göster";
-      toggleNamesBtn.classList.toggle("btn-danger", showCountryNames);
-      toggleNamesBtn.classList.toggle("btn-primary", !showCountryNames);
+    toggleSmallIslandsSwitch.onchange = () => {
+      showSmallIslands = toggleSmallIslandsSwitch.checked;
       updateStyles();
     };
 
+    toggleHydrologySwitch.onchange = async () => {
+      showHydrology = toggleHydrologySwitch.checked;
+      if (showHydrology && !hydrologyLoaded) await loadHydrologyData();
+      hydrologyGroup.style.display = showHydrology ? "block" : "none";
+    };
+
+    toggleFaultsSwitch.onchange = () => {
+      showFaults = toggleFaultsSwitch.checked;
+      if (showFaults && !faultsLoaded) loadFaultsData();
+      faultsGroup.style.display = showFaults ? "block" : "none";
+    };
+
+    toggleMountainsSwitch.onchange = () => {
+      showMountains = toggleMountainsSwitch.checked;
+      if (showMountains && !mountainsLoaded) loadMountainsData();
+      mountainsGroup.style.display = showMountains ? "block" : "none";
+    };
+
+    toggleOceansSwitch.onchange = () => {
+      showOceans = toggleOceansSwitch.checked;
+      if (showOceans && !oceansBuilt) buildOceansLayer();
+      oceansBgGroup.style.display = showOceans ? "block" : "none";
+      oceanLabelsGroup.style.display = showOceans ? "block" : "none";
+    };
+
+    toggleGridSwitch.onchange = () => {
+      showGrid = toggleGridSwitch.checked;
+      if (showGrid && !gridBuilt) buildCoordinateGrid();
+      gridGroup.style.display = showGrid ? "block" : "none";
+    };
+
+    toggleAllNamesSwitch.onchange = () => {
+      showAllNames = toggleAllNamesSwitch.checked;
+      allNamesGroup.style.display = showAllNames ? "block" : "none";
+    };
+
+    toggleSelectedNamesSwitch.onchange = () => {
+      showSelectedNames = toggleSelectedNamesSwitch.checked;
+      selectedNamesGroup.style.display = showSelectedNames ? "block" : "none";
+      updateStyles();
+    };
+
+    // SÜRÜKLEME SİSTEMİ
     function makeInteractive(element) {
-      if (!element.classList.contains("auto-country-name")) {
+      const isNonDeletable = element.classList.contains("auto-country-name") || 
+                             element.classList.contains("selected-country-name") ||
+                             element.classList.contains("ocean-label");
+      if (!isNonDeletable) {
         element.ondblclick = (e) => {
           e.stopPropagation();
           element.remove();
@@ -655,8 +1669,16 @@
         startMouseY = e.clientY;
 
         const isText = element.tagName === "text";
-        startX = parseFloat(element.getAttribute(isText ? "x" : "cx") || element.getAttribute("x") || 0);
-        startY = parseFloat(element.getAttribute(isText ? "y" : "cy") || element.getAttribute("y") || 0);
+        const isTransformEl = element.tagName === "polygon" || element.tagName === "path" || element.tagName === "g";
+
+        if (isTransformEl) {
+          const match = (element.getAttribute("transform") || "").match(/translate\(\s*([-\d.]+)[,\s]+([-\d.]+)\s*\)/);
+          startX = match ? parseFloat(match[1]) : 0;
+          startY = match ? parseFloat(match[2]) : 0;
+        } else {
+          startX = parseFloat(element.getAttribute(isText ? "x" : "cx") || element.getAttribute("x") || 0);
+          startY = parseFloat(element.getAttribute(isText ? "y" : "cy") || element.getAttribute("y") || 0);
+        }
 
         document.onmousemove = (moveEv) => {
           if (!isDragging) return;
@@ -671,8 +1693,8 @@
           if (isText || element.tagName === "rect") {
             element.setAttribute("x", startX + dx);
             element.setAttribute("y", startY + dy);
-          } else if (element.tagName === "polygon" || element.tagName === "path") {
-            element.setAttribute("transform", `translate(${dx}, ${dy})`);
+          } else if (isTransformEl) {
+            element.setAttribute("transform", `translate(${(startX + dx).toFixed(2)}, ${(startY + dy).toFixed(2)})`);
           } else {
             element.setAttribute("cx", startX + dx);
             element.setAttribute("cy", startY + dy);
@@ -691,19 +1713,19 @@
       if (!text.trim() || !labelGroup) return;
 
       const size = labelSizeInput.value || 14;
-      const color = labelColorPicker.value || "#000000";
+      const color = colorState.label;
 
       const textNode = document.createElementNS("http://www.w3.org/2000/svg", "text");
       textNode.setAttribute("class", "svg-interactive");
       
-      const centerX = currentViewBox.x + currentViewBox.w / 2;
-      const centerY = currentViewBox.y + currentViewBox.h / 2;
+      const centerX = initialViewBox.x + initialViewBox.w * 0.50;
+      const centerY = initialViewBox.y + initialViewBox.h * 0.94;
 
       textNode.setAttribute("x", centerX);
       textNode.setAttribute("y", centerY);
       textNode.setAttribute("font-size", size);
       textNode.setAttribute("font-weight", "bold");
-      textNode.setAttribute("font-family", "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif");
+      textNode.setAttribute("font-family", "Helvetica");
       textNode.setAttribute("fill", color);
       textNode.setAttribute("text-anchor", "middle");
       textNode.setAttribute("dominant-baseline", "central");
@@ -717,9 +1739,11 @@
       if (!labelGroup) return;
 
       const size = parseFloat(shapeSizeInput.value) || 14;
-      const color = shapeColorPicker.value || "#d22828";
-      const cx = currentViewBox.x + currentViewBox.w / 2;
-      const cy = currentViewBox.y + currentViewBox.h / 2;
+      const fillCol = colorState.shape;
+      const strokeCol = fillCol === "none" ? "#173047" : "none";
+      const strokeW = fillCol === "none" ? "1.5" : "0";
+      const cx = initialViewBox.x + initialViewBox.w * 0.50;
+      const cy = initialViewBox.y + initialViewBox.h * 0.94;
 
       let shapeNode = null;
 
@@ -728,21 +1752,18 @@
         shapeNode.setAttribute("cx", cx);
         shapeNode.setAttribute("cy", cy);
         shapeNode.setAttribute("r", size / 2);
-        shapeNode.setAttribute("fill", color);
       } else if (type === "ellipse") {
         shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
         shapeNode.setAttribute("cx", cx);
         shapeNode.setAttribute("cy", cy);
         shapeNode.setAttribute("rx", size);
         shapeNode.setAttribute("ry", size / 2);
-        shapeNode.setAttribute("fill", color);
       } else if (type === "square") {
         shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "rect");
         shapeNode.setAttribute("x", cx - size / 2);
         shapeNode.setAttribute("y", cy - size / 2);
         shapeNode.setAttribute("width", size);
         shapeNode.setAttribute("height", size);
-        shapeNode.setAttribute("fill", color);
         shapeNode.setAttribute("rx", "2");
       } else if (type === "triangle") {
         shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
@@ -751,7 +1772,6 @@
         const p2 = `${cx - r * 0.866},${cy + r * 0.5}`;
         const p3 = `${cx + r * 0.866},${cy + r * 0.5}`;
         shapeNode.setAttribute("points", `${p1} ${p2} ${p3}`);
-        shapeNode.setAttribute("fill", color);
       } else if (type === "pentagon") {
         shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
         let pts = [];
@@ -761,19 +1781,25 @@
           pts.push(`${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`);
         }
         shapeNode.setAttribute("points", pts.join(" "));
-        shapeNode.setAttribute("fill", color);
       } else if (type === "star") {
-        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        shapeNode.setAttribute("x", cx);
-        shapeNode.setAttribute("y", cy);
-        shapeNode.setAttribute("font-size", size * 1.5);
-        shapeNode.setAttribute("fill", color);
-        shapeNode.setAttribute("text-anchor", "middle");
-        shapeNode.setAttribute("dominant-baseline", "central");
-        shapeNode.textContent = "★";
+        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        let pts = [];
+        const outerR = size / 1.1;
+        const innerR = outerR * 0.4;
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * 36 - 90) * Math.PI / 180;
+          pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+        }
+        shapeNode.setAttribute("points", pts.join(" "));
       }
 
       if (shapeNode) {
+        shapeNode.setAttribute("fill", fillCol);
+        if (strokeCol !== "none") {
+          shapeNode.setAttribute("stroke", strokeCol);
+          shapeNode.setAttribute("stroke-width", strokeW);
+        }
         shapeNode.setAttribute("class", "svg-interactive");
         makeInteractive(shapeNode);
         labelGroup.appendChild(shapeNode);
@@ -797,31 +1823,40 @@
     document.getElementById("add-ellipse-btn").onclick = () => createSvgShape("ellipse");
     document.getElementById("add-star-btn").onclick = () => createSvgShape("star");
 
+    // Dinamik Çıktı Çerçevesi Hesaplayıcı
+    function getExportViewBox() {
+      const padLeft = showGrid ? 45 : 10;
+      const padRight = 10;
+      const padTop = showGrid ? 22 : 10;
+      const padBottom = 10;
+
+      return {
+        x: 0 - padLeft,
+        y: 0 - padTop,
+        w: 1000 + padLeft + padRight,
+        h: 500 + padTop + padBottom
+      };
+    }
+
     // VEKTÖR (SVG) İNDİRME FONKSİYONU
     document.getElementById("download-svg").onclick = () => {
       if (!svgElement) return;
 
       const cloneSvg = svgElement.cloneNode(true);
-      
-      const styleNode = document.createElementNS("http://www.w3.org/2000/svg", "style");
-      styleNode.textContent = `
-        text { 
-          font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important; 
-          font-weight: bold !important;
-        }
-      `;
-      cloneSvg.insertBefore(styleNode, cloneSvg.firstChild);
 
-      const pad = 8;
-      const bbox = svgElement.getBBox();
-      const cropX = bbox.x - pad;
-      const cropY = bbox.y - pad;
-      const cropW = bbox.width + (pad * 2);
-      const cropH = bbox.height + (pad * 2);
+      cloneSvg.querySelectorAll("g, text, path").forEach(el => {
+        if (el.style && el.style.display === "none") el.remove();
+      });
 
-      cloneSvg.setAttribute("width", cropW);
-      cloneSvg.setAttribute("height", cropH);
-      cloneSvg.setAttribute("viewBox", `${cropX} ${cropY} ${cropW} ${cropH}`);
+      cloneSvg.querySelectorAll("text").forEach(t => {
+        t.setAttribute("font-family", "Helvetica");
+        t.setAttribute("font-weight", "bold");
+      });
+
+      const vb = getExportViewBox();
+      cloneSvg.setAttribute("width", vb.w);
+      cloneSvg.setAttribute("height", vb.h);
+      cloneSvg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
 
       const svgString = new XMLSerializer().serializeToString(cloneSvg);
       const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
@@ -835,41 +1870,32 @@
       URL.revokeObjectURL(url);
     };
 
-    // RASTER (PNG/JPEG) İNDİRME FONKSİYONU
+    // RASTER (PNG/JPEG) İNDİRME FONKSİYONU (Sabit 20 cm - 600 DPI)
     async function exportImage(format) {
       if (!svgElement) return;
 
-      const inputVal = document.getElementById("export-width").value;
-      const widthCm = inputVal && Number(inputVal) > 0 ? Number(inputVal) : 12;
-      
-      const targetWidth = Math.round((widthCm * 300) / 2.54);
+      const widthCm = 20;
+      const dpi = 600;
+      const targetWidth = Math.round((widthCm * dpi) / 2.54);
 
       const cloneSvg = svgElement.cloneNode(true);
 
       const styleNode = document.createElementNS("http://www.w3.org/2000/svg", "style");
       styleNode.textContent = `
         text { 
-          font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important; 
+          font-family: Helvetica, Arial, sans-serif !important; 
           font-weight: bold !important;
         }
       `;
       cloneSvg.insertBefore(styleNode, cloneSvg.firstChild);
       
-      const pad = 8;
-      const bbox = svgElement.getBBox();
-      const cropX = bbox.x - pad;
-      const cropY = bbox.y - pad;
-      const cropW = bbox.width + (pad * 2);
-      const cropH = bbox.height + (pad * 2);
+      const vb = getExportViewBox();
+      const aspectRatio = vb.h / vb.w;
+      const targetHeight = Math.round(targetWidth * aspectRatio);
 
-      const scaleFactor = 2;
-      const renderWidth = targetWidth * scaleFactor;
-      const aspectRatio = cropH / cropW;
-      const renderHeight = Math.round(renderWidth * aspectRatio);
-
-      cloneSvg.setAttribute("width", cropW);
-      cloneSvg.setAttribute("height", cropH);
-      cloneSvg.setAttribute("viewBox", `${cropX} ${cropY} ${cropW} ${cropH}`);
+      cloneSvg.setAttribute("width", targetWidth);
+      cloneSvg.setAttribute("height", targetHeight);
+      cloneSvg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
 
       const svgString = new XMLSerializer().serializeToString(cloneSvg);
       const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
@@ -877,23 +1903,9 @@
 
       const img = new Image();
       img.onload = () => {
-        const renderCanvas = document.createElement("canvas");
-        renderCanvas.width = renderWidth;
-        renderCanvas.height = renderHeight;
-        const rCtx = renderCanvas.getContext("2d");
-        
-        rCtx.imageSmoothingEnabled = true;
-        rCtx.imageSmoothingQuality = "high";
-
-        if (format === "jpeg") {
-          rCtx.fillStyle = "#ffffff";
-          rCtx.fillRect(0, 0, renderWidth, renderHeight);
-        }
-        rCtx.drawImage(img, 0, 0, renderWidth, renderHeight);
-
         const finalCanvas = document.createElement("canvas");
         finalCanvas.width = targetWidth;
-        finalCanvas.height = Math.round(targetWidth * aspectRatio);
+        finalCanvas.height = targetHeight;
         const fCtx = finalCanvas.getContext("2d");
 
         fCtx.imageSmoothingEnabled = true;
@@ -904,12 +1916,11 @@
           fCtx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
         }
 
-        fCtx.drawImage(renderCanvas, 0, 0, renderWidth, renderHeight, 0, 0, finalCanvas.width, finalCanvas.height);
-
+        fCtx.drawImage(img, 0, 0, targetWidth, targetHeight);
         URL.revokeObjectURL(url);
 
         const link = document.createElement("a");
-        link.download = `dunya-haritasi-${widthCm}cm.${format}`;
+        link.download = `dunya-haritasi-yuksek-cozunurluk.${format}`;
         link.href = finalCanvas.toDataURL(`image/${format}`, format === "jpeg" ? 0.98 : undefined);
         link.click();
       };
@@ -917,11 +1928,8 @@
       img.src = url;
     }
 
-    basePicker.oninput = updateStyles;
-    selectedPicker.oninput = updateStyles;
-    boundaryPicker.oninput = updateStyles;
-    nameColorPicker.oninput = updateStyles;
-    nameSizeInput.oninput = updateStyles;
+    allNameSizeInput.oninput = updateStyles;
+    selNameSizeInput.oninput = updateStyles;
 
     document.getElementById("download-png").onclick = () => exportImage("png");
     document.getElementById("download-jpeg").onclick = () => exportImage("jpeg");
@@ -929,8 +1937,9 @@
     document.getElementById("search-input").oninput = (e) => {
       const q = trKey(e.target.value);
       countryMap.forEach((entry, key) => {
-        entry.button.style.display = key.includes(q) ? "flex" : "none";
+        entry.matchesSearch = key.includes(q);
       });
+      updateStyles();
     };
 
     initMap();
