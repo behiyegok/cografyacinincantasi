@@ -90,8 +90,7 @@
       background: linear-gradient(to top left, transparent calc(50% - 1.2px), #dc2626 calc(50% - 1.2px), #dc2626 calc(50% + 1.2px), transparent calc(50% + 1.2px));
     }
 
-    /* Modern Toggle Switch (On / Off Sürgüsü) */
-   /* Modern Toggle Switch (On / Off Sürgüsü - Standart Koyu Yeşil) */
+    /* Modern Toggle Switch (On / Off Sürgüsü - Standart Koyu Yeşil) */
     .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 28px; }
     .switch-label { font-size: 11.5px; font-weight: 600; color: #1e293b; cursor: pointer; user-select: none; white-space: nowrap; }
     .row-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -255,10 +254,10 @@
       </div>
     </main>
 
-   <!-- 2. ORTA KISIM: Kontrol Panelleri -->
+    <!-- 2. ORTA KISIM: Kontrol Panelleri -->
     <section class="control-grid">
       
-     <!-- 1. Kart: Metin / Etiket Ayarları Paneli -->
+      <!-- 1. Kart: Metin / Etiket Ayarları Paneli -->
       <div class="card">
         <h2 class="card-title">Metin & Romen Rakamı Ekle</h2>
         
@@ -272,7 +271,7 @@
           </div>
         </div>
 
-<!-- Romen Rakamları (I - V) -->
+        <!-- Romen Rakamları (I - V) -->
         <div class="roman-container">
           <button class="quick-roman">I</button>
           <button class="quick-roman">II</button>
@@ -281,7 +280,7 @@
           <button class="quick-roman">V</button>
         </div>
         
-<!-- Rakamlar (1 - 5) -->
+        <!-- Rakamlar (1 - 5) -->
         <div class="roman-container">
           <button class="quick-roman">1</button>
           <button class="quick-roman">2</button>
@@ -325,10 +324,11 @@
           <button id="add-triangle-btn" class="btn">▲ Üçgen</button>
           <button id="add-square-btn" class="btn">■ Kare</button>
           <button id="add-pentagon-btn" class="btn">⬟ Beşgen</button>
-        <button id="add-ellipse-btn" class="btn">⬬ Yatay Elips</button>
+          <button id="add-ellipse-btn" class="btn">⬬ Yatay Elips</button>
           <button id="add-star-btn" class="btn">★ Yıldız</button>
         </div>
       </div>
+
       <!-- 3. Kart: Harita & İl Ayarları -->
       <div class="card">
         <h2 class="card-title">Harita & İl Ayarları</h2>
@@ -431,7 +431,7 @@
           <h3>1. Metin & Romen Rakamı Ekle</h3>
           <ul>
             <li>İstediğiniz metni, harfi veya Romen rakamını yazıp <strong>Ekle</strong> butonuna basın.</li>
-            <li>Eklenen metin haritanın ortasında belirir; fareyle tutup istediğiniz konuma sürükleyebilirsiniz.</li>
+            <li>Eklenen metin haritanın altındaki boş alanda belirir; fareyle tutup istediğiniz konuma sürükleyebilirsiniz.</li>
             <li>Renk kutusuna tıklayarak açılan pencereden RGB, HEX veya Renksiz seçeneğini belirleyebilirsiniz.</li>
             <li>Ekrandan kaldırmak istediğiniz metnin üzerine <strong>çift tıklamanız</strong> yeterlidir.</li>
           </ul>
@@ -460,7 +460,6 @@
           <h3>4. İl Seçimi & İndirme</h3>
           <ul>
             <li>İlleri doğrudan harita üzerinden veya <strong>İl Listesi</strong> arama kutusundan seçip renklendirebilirsiniz.</li>
-            <li><strong>Çıktı Genişliği:</strong> Baskı büyüklüğünü (cm) girerek çözünürlüğü belirleyebilirsiniz.</li>
             <li><strong>SVG (Vektör):</strong> Adobe Illustrator / InDesign'da katman katman düzenlemek için vektörel indirir.</li>
             <li><strong>PNG / JPEG:</strong> Sunumlar ve sınav kağıtları için yüksek çözünürlüklü görsel çıktısı verir.</li>
           </ul>
@@ -469,12 +468,10 @@
       </div>
     </section>
 
-    <!-- 3. ALT KISIM: İndirme ve Genişlik Kontrolleri -->
+    <!-- 3. ALT KISIM: İndirme Kontrolleri -->
     <footer>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <label for="export-width" style="font-size: 12px; font-weight: 600;">Çıktı Genişliği (cm):</label>
-        <input id="export-width" type="number" placeholder="7" min="2" max="200" style="width: 64px; text-align: center;">
-        <span style="font-size: 12px; color: #6b7280;">(Boş kalırsa varsayılan: 7 cm)</span>
+      <div style="font-size: 12px; color: #64748b; font-weight: 500;">
+        Yüksek çözünürlüklü baskı ve vektör formatlarında doğrudan indirebilirsiniz.
       </div>
 
       <div class="footer-right">
@@ -522,7 +519,7 @@
   </div>
 
   <script>
-   // Renk Durum Deposu (Tüm Renk Seçiciler İçin)
+    // Renk Durum Deposu (Tüm Renk Seçiciler İçin)
     const colorState = {
       base: "#cccccc",
       selected: "#d22828",
@@ -874,17 +871,44 @@
       return d;
     }
 
-    // Türkiye Sınırları İçindeki Akarsu ve Gölleri Çekme ve Kırpma (ClipPath ile)
+   // Türkiye Sınırları İçindeki Akarsu ve Gölleri Gerçek Geometrik Kesimle Çekme (Illustrator Uyumlu)
     async function loadHydrologyData() {
       if (hydrologyLoaded || !hydrologyGroup) return;
       hydrologyLoaded = true;
 
-      const isInsideTurkeyBBox = (coords) => {
+      // Türkiye'nin tam coğrafi sınır kutusu (Dışarı taşan Dicle/Fırat/Aras kollarını keser)
+      const MIN_LON = 25.60, MAX_LON = 44.85;
+      const MIN_LAT = 35.80, MAX_LAT = 42.15;
+
+      const isPointInTurkey = (lon, lat) => (
+        lon >= MIN_LON && lon <= MAX_LON && lat >= MIN_LAT && lat <= MAX_LAT
+      );
+
+      // Çizgileri Türkiye sınırından çıktığı noktada fiziksel olarak bölen fonksiyon
+      function clippedLineToPath(geometry) {
+        let d = "";
+        const lines = geometry.type === "LineString" ? [geometry.coordinates] : geometry.coordinates;
+        lines.forEach(line => {
+          let penDown = false;
+          line.forEach(coord => {
+            const [lon, lat] = coord;
+            if (isPointInTurkey(lon, lat)) {
+              const x = (lon - 25.5) * 52;
+              const y = (42.5 - lat) * 65;
+              d += !penDown ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
+              penDown = true;
+            } else {
+              penDown = false;
+            }
+          });
+        });
+        return d;
+      }
+
+      const isPolygonInTurkey = (coords) => {
         const flat = coords.flat(3);
         for (let i = 0; i < flat.length; i += 2) {
-          const lon = flat[i];
-          const lat = flat[i + 1];
-          if (lon >= 25.5 && lon <= 45.0 && lat >= 35.7 && lat <= 42.2) return true;
+          if (isPointInTurkey(flat[i], flat[i + 1])) return true;
         }
         return false;
       };
@@ -898,9 +922,11 @@
         if (riversRes.ok) {
           const riversData = await riversRes.json();
           riversData.features.forEach(f => {
-            if (!f.geometry || !isInsideTurkeyBBox(f.geometry.coordinates)) return;
+            if (!f.geometry) return;
+            const dStr = clippedLineToPath(f.geometry);
+            if (!dStr) return;
             const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            p.setAttribute("d", geoJsonToSvgPath(f.geometry));
+            p.setAttribute("d", dStr);
             p.setAttribute("fill", "none");
             p.setAttribute("stroke", colorState.water === "none" ? "none" : colorState.water);
             p.setAttribute("stroke-width", "1.4");
@@ -912,7 +938,7 @@
         if (lakesRes.ok) {
           const lakesData = await lakesRes.json();
           lakesData.features.forEach(f => {
-            if (!f.geometry || !isInsideTurkeyBBox(f.geometry.coordinates)) return;
+            if (!f.geometry || !isPolygonInTurkey(f.geometry.coordinates)) return;
             const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
             p.setAttribute("d", geoJsonToSvgPath(f.geometry));
             p.setAttribute("fill", colorState.water === "none" ? "none" : colorState.water);
@@ -974,7 +1000,7 @@
 
       // Tüm İl İsimleri Stili
       if (autoNamesGroup) {
-        const fontSize = nameSizeInput.value || 11;
+        const fontSize = nameSizeInput.value || 10;
         autoNamesGroup.querySelectorAll(".auto-province-name").forEach(el => {
           el.setAttribute("fill", colorState.allNames);
           el.setAttribute("font-size", fontSize);
@@ -983,7 +1009,7 @@
 
       // Seçili İl İsimleri Stili
       if (selectedNamesGroup) {
-        const selFontSize = selNameSizeInput.value || 12;
+        const selFontSize = selNameSizeInput.value || 10;
         selectedNamesGroup.querySelectorAll(".selected-province-name").forEach(el => {
           el.setAttribute("fill", colorState.selectedNames);
           el.setAttribute("font-size", selFontSize);
@@ -1082,7 +1108,7 @@
           nameText.setAttribute("class", "auto-province-name");
           nameText.setAttribute("x", center.x);
           nameText.setAttribute("y", center.y);
-          nameText.setAttribute("font-size", "11");
+          nameText.setAttribute("font-size", "10");
           nameText.setAttribute("text-anchor", "middle");
           nameText.setAttribute("dominant-baseline", "central");
           nameText.setAttribute("fill", colorState.allNames);
@@ -1095,7 +1121,7 @@
           selNameText.setAttribute("class", "selected-province-name");
           selNameText.setAttribute("x", center.x);
           selNameText.setAttribute("y", center.y);
-          selNameText.setAttribute("font-size", "12");
+          selNameText.setAttribute("font-size", "10");
           selNameText.setAttribute("text-anchor", "middle");
           selNameText.setAttribute("dominant-baseline", "central");
           selNameText.setAttribute("fill", colorState.selectedNames);
@@ -1257,7 +1283,7 @@
       textNode.setAttribute("y", centerY);
       textNode.setAttribute("font-size", size);
       textNode.setAttribute("font-weight", "bold");
-      textNode.setAttribute("font-family", "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif");
+      textNode.setAttribute("font-family", "Arial");
       textNode.setAttribute("fill", color);
       textNode.setAttribute("text-anchor", "middle");
       textNode.setAttribute("dominant-baseline", "central");
@@ -1314,13 +1340,16 @@
         }
         shapeNode.setAttribute("points", pts.join(" "));
       } else if (type === "star") {
-        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        shapeNode.setAttribute("x", cx);
-        shapeNode.setAttribute("y", cy);
-        shapeNode.setAttribute("font-size", size * 1.5);
-        shapeNode.setAttribute("text-anchor", "middle");
-        shapeNode.setAttribute("dominant-baseline", "central");
-        shapeNode.textContent = "★";
+        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        let pts = [];
+        const outerR = size / 1.1;
+        const innerR = outerR * 0.4;
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * 36 - 90) * Math.PI / 180;
+          pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+        }
+        shapeNode.setAttribute("points", pts.join(" "));
       }
 
       if (shapeNode) {
@@ -1352,20 +1381,24 @@
     document.getElementById("add-ellipse-btn").onclick = () => createSvgShape("ellipse");
     document.getElementById("add-star-btn").onclick = () => createSvgShape("star");
 
-    // VEKTÖR (SVG) İNDİRME FONKSİYONU
+    // VEKTÖR (SVG) İNDİRME FONKSİYONU (InDesign / Illustrator Uyumlu Tek Font: Helvetica)
     document.getElementById("download-svg").onclick = () => {
       if (!svgElement) return;
 
       const cloneSvg = svgElement.cloneNode(true);
-      
-      const styleNode = document.createElementNS("http://www.w3.org/2000/svg", "style");
-      styleNode.textContent = `
-        text { 
-          font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important; 
-          font-weight: bold !important;
+
+      // 1. Gizli (display: none) katmanları ve metinleri SVG'den temizle
+      cloneSvg.querySelectorAll("g, text").forEach(el => {
+        if (el.style && el.style.display === "none") {
+          el.remove();
         }
-      `;
-      cloneSvg.insertBefore(styleNode, cloneSvg.firstChild);
+      });
+
+      // 2. Kurumsal dizgi diliyle uyumlu tek font (Helvetica) ata
+      cloneSvg.querySelectorAll("text").forEach(t => {
+        t.setAttribute("font-family", "Helvetica");
+        t.setAttribute("font-weight", "bold");
+      });
 
       const pad = 8;
       const bbox = pathGroup.getBBox();
@@ -1390,14 +1423,13 @@
       URL.revokeObjectURL(url);
     };
 
-    // RASTER (PNG/JPEG) İNDİRME FONKSİYONU
+    // RASTER (PNG/JPEG) İNDİRME FONKSİYONU (Sabit 20 cm - 600 DPI Baskı Kalitesi)
     async function exportImage(format) {
       if (!svgElement) return;
 
-      const inputVal = document.getElementById("export-width").value;
-      const widthCm = inputVal && Number(inputVal) > 0 ? Number(inputVal) : 7;
-      
-      const targetWidth = Math.round((widthCm * 300) / 2.54);
+      const widthCm = 20;
+      const dpi = 600;
+      const targetWidth = Math.round((widthCm * dpi) / 2.54);
 
       const cloneSvg = svgElement.cloneNode(true);
 
@@ -1417,13 +1449,11 @@
       const cropW = bbox.width + (pad * 2);
       const cropH = bbox.height + (pad * 2);
 
-      const scaleFactor = 2;
-      const renderWidth = targetWidth * scaleFactor;
       const aspectRatio = cropH / cropW;
-      const renderHeight = Math.round(renderWidth * aspectRatio);
+      const targetHeight = Math.round(targetWidth * aspectRatio);
 
-      cloneSvg.setAttribute("width", cropW);
-      cloneSvg.setAttribute("height", cropH);
+      cloneSvg.setAttribute("width", targetWidth);
+      cloneSvg.setAttribute("height", targetHeight);
       cloneSvg.setAttribute("viewBox", `${cropX} ${cropY} ${cropW} ${cropH}`);
 
       const svgString = new XMLSerializer().serializeToString(cloneSvg);
@@ -1432,23 +1462,9 @@
 
       const img = new Image();
       img.onload = () => {
-        const renderCanvas = document.createElement("canvas");
-        renderCanvas.width = renderWidth;
-        renderCanvas.height = renderHeight;
-        const rCtx = renderCanvas.getContext("2d");
-        
-        rCtx.imageSmoothingEnabled = true;
-        rCtx.imageSmoothingQuality = "high";
-
-        if (format === "jpeg") {
-          rCtx.fillStyle = "#ffffff";
-          rCtx.fillRect(0, 0, renderWidth, renderHeight);
-        }
-        rCtx.drawImage(img, 0, 0, renderWidth, renderHeight);
-
         const finalCanvas = document.createElement("canvas");
         finalCanvas.width = targetWidth;
-        finalCanvas.height = Math.round(targetWidth * aspectRatio);
+        finalCanvas.height = targetHeight;
         const fCtx = finalCanvas.getContext("2d");
 
         fCtx.imageSmoothingEnabled = true;
@@ -1459,12 +1475,11 @@
           fCtx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
         }
 
-        fCtx.drawImage(renderCanvas, 0, 0, renderWidth, renderHeight, 0, 0, finalCanvas.width, finalCanvas.height);
-
+        fCtx.drawImage(img, 0, 0, targetWidth, targetHeight);
         URL.revokeObjectURL(url);
 
         const link = document.createElement("a");
-        link.download = `turkiye-haritasi-${widthCm}cm.${format}`;
+        link.download = `turkiye-haritasi-yuksek-cozunurluk.${format}`;
         link.href = finalCanvas.toDataURL(`image/${format}`, format === "jpeg" ? 0.98 : undefined);
         link.click();
       };
