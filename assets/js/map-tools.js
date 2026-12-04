@@ -7,7 +7,7 @@ window.MapTools = (function () {
     const badge = document.getElementById("version-info");
     if (!badge) return;
     const fileName = location.pathname.split("/").pop() || "index.html";
-    fetch(`https://api.github.com/repos/behiyegokbozkurt/cografyacinincantasi/commits?path=${fileName}`)
+    fetch(`https://api.github.com/repos/cografyacinincantasi/cografyacinincantasi.github.io/commits?path=${fileName}`)
       .then(res => {
         if (!res.ok) throw new Error();
         return res.json();
