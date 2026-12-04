@@ -5,7 +5,7 @@ const colorState = {
   water: "#0284c7",
   fault: "#dc2626",
   mountain: "#78350f",
-  neighbor: "#e2e8f0",
+  neighbor: "#fef3c7",
   sea: "#bae6fd",
   grid: "#64748b",
   allNames: "#000000",
@@ -325,8 +325,9 @@ async function loadNeighborsData() {
         const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
         p.setAttribute("d", geoJsonToSvgPath(f.geometry));
         p.setAttribute("fill", colorState.neighbor);
-        // Kıbrıs'ın ortasından sınır çizgisi geçmemesi için kendi rengiyle birleştir
-        p.setAttribute("stroke", isCyprus ? colorState.neighbor : "#fef3c7");
+        p.style.setProperty("fill", colorState.neighbor, "important");
+        p.setAttribute("stroke", isCyprus ? colorState.neighbor : "#94a3b8");
+        p.style.setProperty("stroke", isCyprus ? colorState.neighbor : "#94a3b8", "important");
         p.setAttribute("stroke-width", isCyprus ? "0.4" : "0.6");
         p.setAttribute("data-is-cyprus", isCyprus ? "true" : "false");
         p.setAttribute("class", "neighbor-country");
@@ -343,7 +344,7 @@ function buildSeasLayer() {
   if (seasBuilt || !seasBgGroup || !seaLabelsGroup) return;
   seasBuilt = true;
 
-const seaRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  const seaRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
   seaRect.setAttribute("x", -150);
   seaRect.setAttribute("y", -80);
   seaRect.setAttribute("width", 1300);
@@ -493,18 +494,17 @@ function updateStyles() {
   }
   if (faultsGroup) faultsGroup.querySelectorAll(".fault-line").forEach(el => el.setAttribute("stroke", colorState.fault));
   if (mountainsGroup) mountainsGroup.querySelectorAll(".mountain-peak").forEach(el => el.setAttribute("fill", colorState.mountain));
-if (neighborsGroup) {
+  if (neighborsGroup) {
     const nCol = colorState.neighbor;
+    const fillVal = nCol === "none" ? "transparent" : nCol;
     neighborsGroup.querySelectorAll(".neighbor-country").forEach(el => {
       el.setAttribute("fill", nCol);
-      el.style.fill = nCol === "none" ? "transparent" : nCol;
-      if (el.getAttribute("data-is-cyprus") === "true") {
-        el.setAttribute("stroke", nCol === "none" ? "#94a3b8" : nCol);
-        el.style.stroke = nCol === "none" ? "#94a3b8" : nCol;
-      } else {
-        el.setAttribute("stroke", "#94a3b8");
-        el.style.stroke = "#94a3b8";
-      }
+      el.style.setProperty("fill", fillVal, "important");
+      const strokeVal = el.getAttribute("data-is-cyprus") === "true"
+        ? (nCol === "none" ? "#94a3b8" : nCol)
+        : "#94a3b8";
+      el.setAttribute("stroke", strokeVal);
+      el.style.setProperty("stroke", strokeVal, "important");
     });
   }
   if (seasBgGroup) seasBgGroup.querySelectorAll(".sea-bg-rect").forEach(el => el.setAttribute("fill", colorState.sea));
@@ -707,7 +707,7 @@ MapTools.bindAnnotations({
 MapTools.bindExports({
   filePrefix: "turkiye-haritasi",
   getSvg: () => svgElement,
-getExportViewBox: () => ({
+  getExportViewBox: () => ({
     x: showGrid ? -45 : -35,
     y: showGrid ? -38 : -25,
     w: showGrid ? 1080 : 1055,
