@@ -28,19 +28,4 @@ Ders sunumları, çalışma yaprakları, sınav soruları ve dizgi süreçleri i
 
 ---
 
-## 📁 Proje Klasör Yapısı
-
-Yeni araçların hızlıca eklenebilmesi için ortak stil ve motorlar modüler olarak ayrılmıştır:
-
-```text
-cografyacinincantasi/
-├── index.html                   # Ana sayfa ve araç vitrini
-├── dilsizTurkiyeHaritasi.html   # Türkiye haritası modülü
-├── dilsizDunyaHaritasi.html     # Dünya haritası modülü
-├── README.md                    # Proje dokümantasyonu
-└── assets/
-    ├── css/
-    │   └── map-base.css         # Ortak arayüz, renk seçici, anahtar ve rehber stilleri
-    └── js/
-        ├── color-picker.js      # RGB / HEX / Renksiz pencere motoru
         └── map-tools.js         # Zoom, sürükleme, şekil/metin ekleme, 600 DPI/SVG indirme ve sürüm rozeti
