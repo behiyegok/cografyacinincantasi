@@ -5,8 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Coğrafyacının Çantası — Etkileşimli Harita ve Materyal Atölyesi</title>
   <link rel="stylesheet" href="assets/css/map-base.css">
-  <link rel="stylesheet" href="style.css?v=2">
+
   <style>
+    .hero-logo-box {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-logo {
+      width: 160px !important;
+      max-width: 160px !important;
+      height: auto !important;
+      display: block;
+      object-fit: contain;
+    }
+    .footer-logo {
+      height: 36px !important;
+      max-height: 36px !important;
+      width: auto !important;
+      display: block;
+      object-fit: contain;
+    }
+
     .hero {
       background: #ffffff;
       border: 1px solid var(--line);
@@ -192,8 +213,9 @@
         <h1>Etkileşimli Haritalar ve Baskıya Hazır Coğrafya Araçları</h1>
         <p>Ders sunumları, çalışma yaprakları ve sınav soruları için özelleştirilebilir haritalar hazırlayın. Katmanları tek tıkla açıp kapatın, Romen rakamları veya geometrik işaretler ekleyin; çalışmalarınızı vektörel (SVG) ya da 600 DPI yüksek çözünürlüklü görsel olarak doğrudan indirin.</p>
       </div>
+      
       <div class="hero-logo-box">
-        <img src="assets/logo.png" alt="Coğrafyacının Çantası Logo" class="hero-logo">
+        <img src="assets/logo.png" alt="Coğrafyacının Çantası Logo" class="hero-logo" width="160" style="width: 160px; height: auto;">
       </div>
     </div>
 
@@ -288,7 +310,7 @@
     <div class="footer-container">
       <div class="footer-top-row">
         <div class="footer-brand">
-          <img src="assets/logo.png" alt="Coğrafyacının Çantası Logo" class="footer-logo">
+          <img src="assets/logo.png" alt="Coğrafyacının Çantası Logo" class="hero-logo" width="160" style="width: 160px; height: auto;">
           <span class="footer-copyright">© 2026 Coğrafyacının Çantası — Tüm Hakları Saklıdır.</span>
         </div>
         <div id="version-info" class="version-badge">Sürüm bilgisi yükleniyor...</div>
