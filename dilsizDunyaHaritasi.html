@@ -126,7 +126,7 @@
         </div>
       </div>
 
-      <!-- 3. Kart: Harita & Ülke Ayarları -->
+      <!-- 3. Kart: Harita & Ülke Ayarları + Açılır Ülke Listesi -->
       <div class="card">
         <h2 class="card-title">Harita & Ülke Ayarları</h2>
         
@@ -145,97 +145,6 @@
             <button type="button" class="swatch-btn mini-swatch" data-color-target="selected">
               <span class="swatch-preview" id="preview-selected" style="background: #d22828;"></span>
             </button>
-          </div>
-        </div>
-
-        <!-- Katman Anahtarları -->
-        <div class="separator">
-          <div class="switch-row">
-            <label class="switch-label" for="toggle-boundaries">Ülke Sınırları</label>
-            <div class="row-controls">
-              <button type="button" class="swatch-btn mini-swatch" data-color-target="boundary">
-                <span class="swatch-preview" id="preview-boundary" style="background: #000000;"></span>
-              </button>
-              <label class="switch">
-                <input id="toggle-boundaries" type="checkbox">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="switch-row">
-            <label class="switch-label" for="toggle-small-islands">Küçük Ada Ülkeleri</label>
-            <div class="row-controls">
-              <label class="switch">
-                <input id="toggle-small-islands" type="checkbox">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="switch-row">
-            <label class="switch-label" for="toggle-hydrology">Akarsu & Göller</label>
-            <div class="row-controls">
-              <button type="button" class="swatch-btn mini-swatch" data-color-target="water">
-                <span class="swatch-preview" id="preview-water" style="background: #0284c7;"></span>
-              </button>
-              <label class="switch">
-                <input id="toggle-hydrology" type="checkbox">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="switch-row">
-            <label class="switch-label" for="toggle-faults">Levha / Fay Hatları</label>
-            <div class="row-controls">
-              <button type="button" class="swatch-btn mini-swatch" data-color-target="fault">
-                <span class="swatch-preview" id="preview-fault" style="background: #dc2626;"></span>
-              </button>
-              <label class="switch">
-                <input id="toggle-faults" type="checkbox">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="switch-row">
-            <label class="switch-label" for="toggle-mountains">Dağ Sıraları</label>
-            <div class="row-controls">
-              <button type="button" class="swatch-btn mini-swatch" data-color-target="mountain">
-                <span class="swatch-preview" id="preview-mountain" style="background: #78350f;"></span>
-              </button>
-              <label class="switch">
-                <input id="toggle-mountains" type="checkbox">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="switch-row">
-            <label class="switch-label" for="toggle-oceans">Okyanus & Denizler</label>
-            <div class="row-controls">
-              <button type="button" class="swatch-btn mini-swatch" data-color-target="ocean">
-                <span class="swatch-preview" id="preview-ocean" style="background: #bae6fd;"></span>
-              </button>
-              <label class="switch">
-                <input id="toggle-oceans" type="checkbox">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="switch-row">
-            <label class="switch-label" for="toggle-grid">Koordinat Ağı</label>
-            <div class="row-controls">
-              <button type="button" class="swatch-btn mini-swatch" data-color-target="grid">
-                <span class="swatch-preview" id="preview-grid" style="background: #64748b;"></span>
-              </button>
-              <label class="switch">
-                <input id="toggle-grid" type="checkbox">
-                <span class="slider"></span>
-              </label>
-            </div>
           </div>
         </div>
 
@@ -269,13 +178,113 @@
             </div>
           </div>
         </div>
+
+        <!-- Açılır Ülke Listesi -->
+        <div class="separator">
+          <details style="width: 100%;">
+            <summary style="cursor: pointer; font-weight: 600; font-size: 0.875rem; color: var(--ink); padding: 6px 8px; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; user-select: none;">
+              <span>Ülke Listesi (Aç / Kapat)</span>
+              <span style="font-size: 11px; color: #64748b;">▼</span>
+            </summary>
+            <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+              <input id="search-input" type="search" placeholder="Ülke ara...">
+              <div id="country-list" class="entity-list" style="max-height: 155px; overflow-y: auto;"></div>
+            </div>
+          </details>
+        </div>
       </div>
       
-      <!-- 4. Kart: Ülke Arama ve Liste -->
-      <div class="card list-card">
-        <h2 class="card-title">Ülke Listesi</h2>
-        <input id="search-input" type="search" placeholder="Ülke ara...">
-        <div id="country-list" class="entity-list"></div>
+      <!-- 4. Kart (En Sağ): Katmanlar -->
+      <div class="card">
+        <h2 class="card-title">Harita Katmanları</h2>
+
+        <div class="switch-row">
+          <label class="switch-label" for="toggle-boundaries">Ülke Sınırları</label>
+          <div class="row-controls">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="boundary">
+              <span class="swatch-preview" id="preview-boundary" style="background: #000000;"></span>
+            </button>
+            <label class="switch">
+              <input id="toggle-boundaries" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <label class="switch-label" for="toggle-small-islands">Küçük Ada Ülkeleri</label>
+          <div class="row-controls">
+            <label class="switch">
+              <input id="toggle-small-islands" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <label class="switch-label" for="toggle-hydrology">Akarsu & Göller</label>
+          <div class="row-controls">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="water">
+              <span class="swatch-preview" id="preview-water" style="background: #0284c7;"></span>
+            </button>
+            <label class="switch">
+              <input id="toggle-hydrology" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <label class="switch-label" for="toggle-faults">Levha / Fay Hatları</label>
+          <div class="row-controls">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="fault">
+              <span class="swatch-preview" id="preview-fault" style="background: #dc2626;"></span>
+            </button>
+            <label class="switch">
+              <input id="toggle-faults" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <label class="switch-label" for="toggle-mountains">Dağ Sıraları</label>
+          <div class="row-controls">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="mountain">
+              <span class="swatch-preview" id="preview-mountain" style="background: #78350f;"></span>
+            </button>
+            <label class="switch">
+              <input id="toggle-mountains" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <label class="switch-label" for="toggle-oceans">Okyanus & Denizler</label>
+          <div class="row-controls">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="ocean">
+              <span class="swatch-preview" id="preview-ocean" style="background: #bae6fd;"></span>
+            </button>
+            <label class="switch">
+              <input id="toggle-oceans" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <label class="switch-label" for="toggle-grid">Koordinat Ağı</label>
+          <div class="row-controls">
+            <button type="button" class="swatch-btn mini-swatch" data-color-target="grid">
+              <span class="swatch-preview" id="preview-grid" style="background: #64748b;"></span>
+            </button>
+            <label class="switch">
+              <input id="toggle-grid" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
       </div>
 
     </section>

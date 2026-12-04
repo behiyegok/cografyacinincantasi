@@ -78,7 +78,7 @@ let allNamesGroup = null;
 let selectedNamesGroup = null;
 let labelGroup = null;
 
-let initialViewBox = { x: -45, y: -22, w: 1060, h: 555 };
+let initialViewBox = { x: -55, y: -22, w: 1070, h: 540 };
 let currentViewBox = { ...initialViewBox };
 
 const COUNTRY_TR_NAMES = {
@@ -321,11 +321,12 @@ function buildOceansLayer() {
   if (oceansBuilt || !oceansBgGroup || !oceanLabelsGroup) return;
   oceansBuilt = true;
 
+  // Dışa aktarma çerçevesini tam dolduran okyanus zemini (siyah boşluk kalmaz)
   const oceanRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-  oceanRect.setAttribute("x", 0);
-  oceanRect.setAttribute("y", 0);
-  oceanRect.setAttribute("width", 1000);
-  oceanRect.setAttribute("height", 500);
+  oceanRect.setAttribute("x", -150);
+  oceanRect.setAttribute("y", -80);
+  oceanRect.setAttribute("width", 1300);
+  oceanRect.setAttribute("height", 660);
   oceanRect.setAttribute("fill", colorState.ocean);
   oceanRect.setAttribute("class", "ocean-bg-rect");
   oceansBgGroup.appendChild(oceanRect);
@@ -682,10 +683,10 @@ MapTools.bindExports({
   filePrefix: "dunya-haritasi",
   getSvg: () => svgElement,
   getExportViewBox: () => ({
-    x: 0 - (showGrid ? 45 : 10),
-    y: 0 - (showGrid ? 22 : 10),
-    w: 1000 + (showGrid ? 45 : 10) + 10,
-    h: 500 + (showGrid ? 22 : 10) + 10
+    x: showGrid ? -55 : -10,
+    y: showGrid ? -22 : -10,
+    w: showGrid ? 1070 : 1020,
+    h: showGrid ? 540 : 520
   })
 });
 
@@ -721,10 +722,20 @@ toggleGridSwitch.onchange = () => {
 toggleAllNamesSwitch.onchange = () => {
   showAllNames = toggleAllNamesSwitch.checked;
   allNamesGroup.style.display = showAllNames ? "block" : "none";
+  if (showAllNames && showSelectedNames) {
+    showSelectedNames = false;
+    toggleSelectedNamesSwitch.checked = false;
+    selectedNamesGroup.style.display = "none";
+  }
 };
 toggleSelectedNamesSwitch.onchange = () => {
   showSelectedNames = toggleSelectedNamesSwitch.checked;
   selectedNamesGroup.style.display = showSelectedNames ? "block" : "none";
+  if (showSelectedNames && showAllNames) {
+    showAllNames = false;
+    toggleAllNamesSwitch.checked = false;
+    allNamesGroup.style.display = "none";
+  }
   updateStyles();
 };
 
