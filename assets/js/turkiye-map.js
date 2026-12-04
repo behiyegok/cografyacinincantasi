@@ -5,7 +5,7 @@ const colorState = {
   water: "#0284c7",
   fault: "#dc2626",
   mountain: "#78350f",
-  neighbor: "#fef3c7",
+  neighbor: "#fffbee",
   sea: "#bae6fd",
   grid: "#64748b",
   allNames: "#000000",
