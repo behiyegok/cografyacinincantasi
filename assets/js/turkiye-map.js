@@ -22,7 +22,7 @@ const colorTitles = {
   fault: "Fay Hatları Rengi Seç",
   mountain: "Dağ Sıraları Rengi Seç",
   neighbor: "Komşu Ülkeler Rengi Seç",
-  sea: "Deniz & Boğaz Rengi Seç",
+  sea: "Deniz Rengi Seç",
   grid: "Koordinat Ağı Rengi Seç",
   allNames: "Tüm İl İsimleri Rengi Seç",
   selectedNames: "Seçili İl İsimleri Rengi Seç",
@@ -82,7 +82,8 @@ let allNamesGroup = null;
 let selectedNamesGroup = null;
 let labelGroup = null;
 
-let initialViewBox = { x: -48, y: -25, w: 1065, h: 465 };
+// 26°D - 45°D ve 36°K - 42°K uç sınırlarını kapsayan görünüm alanı
+let initialViewBox = { x: -55, y: -32, w: 1090, h: 485 };
 let currentViewBox = { ...initialViewBox };
 
 const PROVINCE_OFFSETS = {
@@ -115,8 +116,9 @@ const PROVINCE_OFFSETS = {
   "mardin": { dx: 0, dy: -2 }
 };
 
-const lonToX = lon => (lon - 25.5) * (1000 / 19.5);
-const latToY = lat => (42.3 - lat) * (420 / 6.6);
+// 26°D -> x=0, 45°D -> x=1000 | 42°K -> y=0, 36°K -> y=420 (Tam Türkiye Matematik Konum Uçları)
+const lonToX = lon => (lon - 26.0) * (1000 / 19.0);
+const latToY = lat => (42.0 - lat) * (420 / 6.0);
 
 function calcRingArea(ring) {
   let area = 0;
@@ -327,23 +329,22 @@ function buildSeasLayer() {
   if (seasBuilt || !seasBgGroup || !seaLabelsGroup) return;
   seasBuilt = true;
 
-  // Dışa aktarma çerçevesini tam dolduran deniz arka planı (siyah boşluk kalmaz)
+  // Tüm dışa aktarma çerçevesini kaplayan deniz arka planı
   const seaRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-  seaRect.setAttribute("x", -60);
-  seaRect.setAttribute("y", -35);
-  seaRect.setAttribute("width", 1100);
-  seaRect.setAttribute("height", 490);
+  seaRect.setAttribute("x", -70);
+  seaRect.setAttribute("y", -45);
+  seaRect.setAttribute("width", 1130);
+  seaRect.setAttribute("height", 515);
   seaRect.setAttribute("fill", colorState.sea);
   seaRect.setAttribute("class", "sea-bg-rect");
   seasBgGroup.appendChild(seaRect);
 
+  // Sadece deniz isimleri (boğazlar kaldırıldı ve açık deniz ortalarına hizalandı)
   const seaLabels = [
-    { name: "KARADENİZ", lon: 34.8, lat: 41.85, size: "13" },
-    { name: "EGE DENİZİ", lon: 26.2, lat: 38.45, size: "10.5" },
-    { name: "AKDENİZ", lon: 31.8, lat: 36.1, size: "13" },
-    { name: "Marmara Denizi", lon: 28.1, lat: 40.72, size: "7.5" },
-    { name: "İstanbul Boğazı", lon: 29.05, lat: 41.22, size: "6.5" },
-    { name: "Çanakkale Boğazı", lon: 26.15, lat: 40.05, size: "6.5" }
+    { name: "KARADENİZ", lon: 34.8, lat: 41.65, size: "13" },
+    { name: "EGE DENİZİ", lon: 25.45, lat: 38.55, size: "11" },
+    { name: "AKDENİZ", lon: 31.8, lat: 36.15, size: "13" },
+    { name: "Marmara Denizi", lon: 28.15, lat: 40.72, size: "7.5" }
   ];
 
   seaLabels.forEach(item => {
@@ -373,17 +374,18 @@ function buildCoordinateGrid() {
 
   lons.forEach(lon => {
     const x = lonToX(lon);
+    const isBorder = lon === 26 || lon === 45;
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", x); line.setAttribute("y1", -15);
-    line.setAttribute("x2", x); line.setAttribute("y2", 435);
+    line.setAttribute("x1", x); line.setAttribute("y1", 0);
+    line.setAttribute("x2", x); line.setAttribute("y2", 420);
     line.setAttribute("stroke", colorState.grid);
-    line.setAttribute("stroke-width", "0.75");
-    line.setAttribute("stroke-dasharray", "3 3");
+    line.setAttribute("stroke-width", isBorder ? "1.0" : "0.75");
+    if (!isBorder) line.setAttribute("stroke-dasharray", "3 3");
     line.setAttribute("class", "coord-line");
     gridGroup.appendChild(line);
 
     const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    label.setAttribute("x", x); label.setAttribute("y", -8);
+    label.setAttribute("x", x); label.setAttribute("y", -7);
     label.setAttribute("font-size", "9");
     label.setAttribute("font-family", "Helvetica");
     label.setAttribute("font-weight", "bold");
@@ -396,17 +398,18 @@ function buildCoordinateGrid() {
 
   lats.forEach(lat => {
     const y = latToY(lat);
+    const isBorder = lat === 36 || lat === 42;
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", -15); line.setAttribute("y1", y);
-    line.setAttribute("x2", 1015); line.setAttribute("y2", y);
+    line.setAttribute("x1", 0); line.setAttribute("y1", y);
+    line.setAttribute("x2", 1000); line.setAttribute("y2", y);
     line.setAttribute("stroke", colorState.grid);
-    line.setAttribute("stroke-width", "0.75");
-    line.setAttribute("stroke-dasharray", "3 3");
+    line.setAttribute("stroke-width", isBorder ? "1.0" : "0.75");
+    if (!isBorder) line.setAttribute("stroke-dasharray", "3 3");
     line.setAttribute("class", "coord-line");
     gridGroup.appendChild(line);
 
     const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    label.setAttribute("x", -8); label.setAttribute("y", y + 3);
+    label.setAttribute("x", -7); label.setAttribute("y", y + 3);
     label.setAttribute("font-size", "9");
     label.setAttribute("font-family", "Helvetica");
     label.setAttribute("font-weight", "bold");
@@ -660,10 +663,10 @@ MapTools.bindExports({
   filePrefix: "turkiye-haritasi",
   getSvg: () => svgElement,
   getExportViewBox: () => ({
-    x: showGrid ? -48 : -10,
-    y: showGrid ? -25 : -10,
-    w: showGrid ? 1065 : 1020,
-    h: showGrid ? 465 : 440
+    x: showGrid ? -55 : -35,
+    y: showGrid ? -32 : -15,
+    w: showGrid ? 1090 : 1055,
+    h: showGrid ? 485 : 455
   })
 });
 
