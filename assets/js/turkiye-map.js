@@ -745,10 +745,21 @@ toggleGridSwitch.onchange = () => {
 toggleAllNamesSwitch.onchange = () => {
   showAllNames = toggleAllNamesSwitch.checked;
   allNamesGroup.style.display = showAllNames ? "block" : "none";
+  if (showAllNames && showSelectedNames) {
+    showSelectedNames = false;
+    toggleSelectedNamesSwitch.checked = false;
+    selectedNamesGroup.style.display = "none";
+  }
 };
+
 toggleSelectedNamesSwitch.onchange = () => {
   showSelectedNames = toggleSelectedNamesSwitch.checked;
   selectedNamesGroup.style.display = showSelectedNames ? "block" : "none";
+  if (showSelectedNames && showAllNames) {
+    showAllNames = false;
+    toggleAllNamesSwitch.checked = false;
+    allNamesGroup.style.display = "none";
+  }
   updateStyles();
 };
 
