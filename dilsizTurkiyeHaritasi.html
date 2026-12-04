@@ -4,211 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Türkiye Haritası Boyama ve İşaretleme</title>
-
-  <style>
-    :root { 
-      --ink: #173047; 
-      --paper: #f6f3eb; 
-      --line: #dce2df; 
-      --accent: #d22828; 
-      --vector: #10b981;
-      --water: #0284c7;
-      --separator-color: #b0bec5;
-    }
-    
-    * { box-sizing: border-box; }
-
-    body, input, button, select, text { 
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; 
-    }
-    
-    body { margin:0; padding:12px; color:var(--ink); background:var(--paper); }
-    @media (min-width: 640px) { body { padding:24px; } }
-
-    .app-container { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-
-    /* Header */
-    header { 
-      display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 12px; 
-      border-bottom: 1px solid var(--line); padding-bottom: 12px; 
-    }
-    @media (min-width: 640px) { header { flex-direction: row; align-items: center; } }
-    .header-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
-    @media (min-width: 640px) { .header-title { font-size: 1.5rem; } }
-    .badge { background: #ffffff; padding: 8px 16px; border-radius: 12px; border: 1px solid var(--line); font-size: 0.875rem; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-
-    /* Harita Çerçevesi */
-    .map-frame { height:560px; background:#ffffff; border-radius:1rem; border:1px solid var(--line); position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-    #svg-container { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
-    svg { width:100%; height:100%; display:block; }
-    path { transition: fill 0.15s ease; stroke-linejoin: round; stroke-linecap: round; }
-
-    /* Zoom Butonları */
-    .zoom-controls { position: absolute; top: 12px; left: 12px; z-index: 10; display: flex; flex-direction: column; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-    .zoom-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; background: none; border: none; cursor: pointer; border-radius: 4px; color: var(--ink); font-size: 1rem; }
-    .zoom-btn:hover { background: #f3f4f6; }
-    .zoom-divider { border: 0; border-top: 1px solid #e5e7eb; margin: 0; }
-
-    /* Tooltip & Loading */
-    #tooltip { position: absolute; pointer-events: none; background: rgba(23, 48, 71, 0.9); color: white; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; display: none; z-index: 2000; }
-    #loading { position: absolute; inset: 0; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1rem; z-index: 1001; border-radius: 1rem; }
-    .hidden { display: none !important; }
-
-    /* Kontrol Panelleri Grid */
-    .control-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: stretch; }
-    @media (min-width: 768px) { .control-grid { grid-template-columns: repeat(4, 1fr); } }
-
-    .card { background: #ffffff; padding: 16px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 10px; }
-    .card-title { font-weight: 700; font-size: 0.875rem; border-bottom: 2px solid var(--separator-color); padding-bottom: 8px; margin: 0; }
-
-    /* Form Elemanları & Renk Kutusu (Swatch) */
-    .form-group { display: flex; flex-direction: column; gap: 4px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .label-text { font-size: 11px; font-weight: 600; color: #4b5563; }
-    
-    input[type="text"], input[type="number"], input[type="search"] {
-      width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 6px 8px; font-size: 12px; outline: none;
-    }
-    input[type="text"]:focus, input[type="number"]:focus, input[type="search"]:focus { border-color: var(--accent); }
-
-    .swatch-btn {
-      width: 100%; height: 28px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; padding: 3px 6px;
-      background: #fff; transition: border-color 0.15s;
-    }
-    .swatch-btn:hover { border-color: var(--ink); }
-    .swatch-preview {
-      width: 100%; height: 100%; border-radius: 4px; border: 1px solid rgba(0,0,0,0.12);
-      position: relative; overflow: hidden;
-    }
-    .swatch-preview.is-none { background: #ffffff !important; }
-    .swatch-preview.is-none::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(to top left, transparent calc(50% - 1.2px), #dc2626 calc(50% - 1.2px), #dc2626 calc(50% + 1.2px), transparent calc(50% + 1.2px));
-    }
-
-    /* Modern Toggle Switch */
-    .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 28px; }
-    .switch-label { font-size: 11.5px; font-weight: 600; color: #1e293b; cursor: pointer; user-select: none; white-space: nowrap; }
-    .row-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .switch { position: relative; display: inline-block; width: 38px; height: 20px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; transition: .25s; border-radius: 999px; }
-    .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
-    input:checked + .slider { background-color: #15803d; }
-    input:checked + .slider:before { transform: translateX(18px); }
-
-    .btn { padding: 6px 12px; font-size: 12px; font-weight: 700; border-radius: 8px; border: 1px solid #d1d5db; cursor: pointer; transition: background 0.15s, opacity 0.15s; background: #f3f4f6; color: #374151; }
-    .btn:hover { background: #e5e7eb; }
-    .btn-primary { background: var(--ink); color: #ffffff; border: none; }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-danger { background: var(--accent); color: #ffffff; border: none; }
-    .btn-danger:hover { opacity: 0.9; }
-    .btn-vector { background: var(--vector); color: #ffffff; border: none; }
-    .btn-vector:hover { opacity: 0.9; }
-
-    .roman-container { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 3px; }
-    .quick-roman { flex: 1; padding: 4px 2px; font-size: 11px; font-weight: bold; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer; text-align: center; }
-    .quick-roman:hover { background: #e5e7eb; }
-
-    .separator { border-top: 2px solid var(--separator-color); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-    .mini-number { width: 46px !important; padding: 3px 2px !important; text-align: center; font-weight: 700; font-size: 11px !important; height: 28px; }
-    .mini-swatch { width: 46px !important; }
-
-    /* İl Listesi */
-    .province-list-card { display: flex; flex-direction: column; }
-    #province-list { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; margin-top: 4px; }
-    .province-row { width: 100%; text-align: left; padding: 6px 12px; border-radius: 6px; border: 1px solid #e5e7eb; font-size: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #fff; }
-    .province-row.is-selected { border-color: var(--accent); background: #fde8e8; }
-    .province-color-indicator { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); display: inline-block; position: relative; overflow: hidden; }
-    .province-color-indicator.is-none::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(to top left, transparent calc(50% - 1px), #dc2626 calc(50% - 1px), #dc2626 calc(50% + 1px), transparent calc(50% + 1px));
-    }
-
-    /* Kullanım Rehberi Alanı */
-    .guide-section { background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-    .guide-title { font-size: 1rem; font-weight: 700; margin-top: 0; margin-bottom: 12px; border-bottom: 2px solid var(--separator-color); padding-bottom: 8px; }
-    .guide-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 768px) { .guide-grid { grid-template-columns: repeat(4, 1fr); } }
-    .guide-block { display: flex; flex-direction: column; gap: 6px; }
-    .guide-block h3 { font-size: 0.813rem; font-weight: 700; color: var(--ink); margin: 0; }
-    .guide-block ul { margin: 0; padding-left: 16px; font-size: 11px; color: #4b5563; line-height: 1.5; }
-    .guide-block li { margin-bottom: 3px; }
-
-    /* Footer & Versiyon Rozeti */
-    footer { background: #ffffff; padding: 16px; border-radius: 12px; border: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-    .footer-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-    .version-badge { font-size: 11px; font-weight: 600; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.2px; }
-
-    /* SVG Etiket & Şekil Stilleri */
-    .svg-interactive { cursor: move; user-select: none; }
-    .svg-interactive:hover { opacity: 0.8; stroke-dasharray: 2 2; }
-    .auto-province-name, .selected-province-name, .sea-label { user-select: none; font-weight: 700; cursor: move; }
-    .auto-province-name:hover, .selected-province-name:hover, .sea-label:hover { opacity: 0.7; }
-    .hydrology-layer, .faults-layer, .mountains-layer, .neighbors-layer, .seas-bg-layer, .grid-layer { pointer-events: none; }
-    #layer-sea-labels { pointer-events: auto; }
-
-    /* ADOBE TARZI ÖZEL RENK SEÇİCİ PENCERESİ */
-    .cp-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px);
-      display: none; align-items: center; justify-content: center; z-index: 9999;
-    }
-    .cp-overlay.open { display: flex; }
-    .cp-dialog {
-      background: #2b2b2b; color: #f1f5f9; width: 410px; max-width: 95vw;
-      border-radius: 10px; border: 1px solid #475569; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4);
-      padding: 16px; display: flex; flex-direction: column; gap: 12px; user-select: none;
-    }
-    .cp-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3f3f46; padding-bottom: 8px; font-size: 13px; font-weight: 700; }
-    .cp-body { display: flex; gap: 12px; align-items: stretch; }
-    .cp-sv-box {
-      width: 200px; height: 200px; position: relative; border-radius: 4px; border: 1px solid #52525b; cursor: crosshair; flex-shrink: 0;
-      background-color: #ff0000;
-      background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
-    }
-    .cp-sv-cursor {
-      width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 2px #000;
-      position: absolute; transform: translate(-6px, -6px); pointer-events: none;
-    }
-    .cp-hue-bar {
-      width: 20px; height: 200px; position: relative; border-radius: 4px; border: 1px solid #52525b; cursor: ns-resize; flex-shrink: 0;
-      background: linear-gradient(to bottom, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
-    }
-    .cp-hue-cursor {
-      position: absolute; left: -3px; right: -3px; height: 6px; border: 1.5px solid #fff; box-shadow: 0 0 2px #000;
-      transform: translateY(-3px); pointer-events: none;
-    }
-    .cp-controls { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .cp-preview-row { display: flex; gap: 6px; align-items: center; }
-    .cp-preview-box {
-      flex: 1; height: 34px; border-radius: 4px; border: 1px solid #71717a; background: #d22828; position: relative; overflow: hidden;
-    }
-    .cp-preview-box.is-none { background: #fff !important; }
-    .cp-preview-box.is-none::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(to top left, transparent calc(50% - 1.5px), #dc2626 calc(50% - 1.5px), #dc2626 calc(50% + 1.5px), transparent calc(50% + 1.5px));
-    }
-    .cp-none-swatch {
-      width: 34px; height: 34px; border-radius: 4px; border: 1px solid #71717a; background: #fff; cursor: pointer; position: relative; flex-shrink: 0;
-    }
-    .cp-none-swatch::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(to top left, transparent calc(50% - 1.5px), #dc2626 calc(50% - 1.5px), #dc2626 calc(50% + 1.5px), transparent calc(50% + 1.5px));
-    }
-    .cp-none-swatch.active { outline: 2px solid #38bdf8; }
-    .cp-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; }
-    .cp-field label { color: #cbd5e1; font-weight: 700; width: 22px; }
-    .cp-field input {
-      background: #18181b !important; color: #f8fafc !important; border: 1px solid #52525b !important;
-      border-radius: 4px !important; padding: 3px 6px !important; font-size: 11px !important;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; text-align: right;
-    }
-    .cp-footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #3f3f46; padding-top: 10px; }
-    .cp-btn { padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #52525b; }
-    .cp-btn-cancel { background: #3f3f46; color: #f1f5f9; }
-    .cp-btn-ok { background: #0284c7; color: #ffffff; border-color: #0284c7; }
-  </style>
+  <link rel="stylesheet" href="assets/css/map-base.css">
 </head>
 <body>
   <div id="tooltip"></div>
@@ -217,10 +13,10 @@
     <!-- Header -->
     <header>
       <div>
-        <h1 class="header-title">Türkiye İller Haritası ve Materyal Hazırlayıcı</h1>
+        <h1 class="header-title">Türkiye Haritası ve Materyal Hazırlayıcı</h1>
       </div>
       <div class="badge">
-        Seçilen İl Sayısı: <strong id="selected-count" style="font-size: 1.125rem; color: var(--accent);">0</strong> / 81
+        Seçilen İl Sayısı: <strong id="selected-count" style="font-size: 1.125rem; color: var(--accent);">0</strong>
       </div>
     </header>
 
@@ -352,6 +148,19 @@
           </div>
 
           <div class="switch-row">
+            <label class="switch-label" for="toggle-regions">Coğrafi Bölgeler</label>
+            <div class="row-controls">
+              <button type="button" class="swatch-btn mini-swatch" data-color-target="region">
+                <span class="swatch-preview" id="preview-region" style="background: #1e293b;"></span>
+              </button>
+              <label class="switch">
+                <input id="toggle-regions" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="switch-row">
             <label class="switch-label" for="toggle-hydrology">Akarsu & Göller</label>
             <div class="row-controls">
               <button type="button" class="swatch-btn mini-swatch" data-color-target="water">
@@ -365,7 +174,7 @@
           </div>
 
           <div class="switch-row">
-            <label class="switch-label" for="toggle-faults">Aktif Fay Hatları</label>
+            <label class="switch-label" for="toggle-faults">Fay Hatları</label>
             <div class="row-controls">
               <button type="button" class="swatch-btn mini-swatch" data-color-target="fault">
                 <span class="swatch-preview" id="preview-fault" style="background: #dc2626;"></span>
@@ -394,7 +203,7 @@
             <label class="switch-label" for="toggle-neighbors">Komşu Ülkeler</label>
             <div class="row-controls">
               <button type="button" class="swatch-btn mini-swatch" data-color-target="neighbor">
-                <span class="swatch-preview" id="preview-neighbor" style="background: #eceae4;"></span>
+                <span class="swatch-preview" id="preview-neighbor" style="background: #e2e8f0;"></span>
               </button>
               <label class="switch">
                 <input id="toggle-neighbors" type="checkbox">
@@ -404,7 +213,7 @@
           </div>
 
           <div class="switch-row">
-            <label class="switch-label" for="toggle-seas">Denizler</label>
+            <label class="switch-label" for="toggle-seas">Denizler & Boğazlar</label>
             <div class="row-controls">
               <button type="button" class="swatch-btn mini-swatch" data-color-target="sea">
                 <span class="swatch-preview" id="preview-sea" style="background: #bae6fd;"></span>
@@ -433,14 +242,14 @@
         <!-- İl İsim Katmanları -->
         <div class="separator">
           <div class="switch-row">
-            <label class="switch-label" for="toggle-province-names">Tüm İl İsimleri</label>
+            <label class="switch-label" for="toggle-all-names">Tüm İl İsimleri</label>
             <div class="row-controls">
-              <input id="province-name-size" type="number" class="mini-number" value="10" min="6" max="30" title="Yazı Boyutu (Punto)">
+              <input id="all-name-size" type="number" class="mini-number" value="8" min="4" max="30" title="Yazı Boyutu (Punto)">
               <button type="button" class="swatch-btn mini-swatch" data-color-target="allNames">
                 <span class="swatch-preview" id="preview-allNames" style="background: #000000;"></span>
               </button>
               <label class="switch">
-                <input id="toggle-province-names" type="checkbox">
+                <input id="toggle-all-names" type="checkbox">
                 <span class="slider"></span>
               </label>
             </div>
@@ -449,7 +258,7 @@
           <div class="switch-row">
             <label class="switch-label" for="toggle-selected-names">Seçili İl İsimleri</label>
             <div class="row-controls">
-              <input id="selected-name-size" type="number" class="mini-number" value="10" min="6" max="30" title="Yazı Boyutu (Punto)">
+              <input id="selected-name-size" type="number" class="mini-number" value="10" min="4" max="30" title="Yazı Boyutu (Punto)">
               <button type="button" class="swatch-btn mini-swatch" data-color-target="selectedNames">
                 <span class="swatch-preview" id="preview-selectedNames" style="background: #000000;"></span>
               </button>
@@ -463,57 +272,52 @@
       </div>
       
       <!-- 4. Kart: İl Arama ve Liste -->
-      <div class="card province-list-card">
+      <div class="card list-card">
         <h2 class="card-title">İl Listesi</h2>
         <input id="search-input" type="search" placeholder="İl ara...">
-        <div id="province-list"></div>
+        <div id="province-list" class="entity-list"></div>
       </div>
 
     </section>
 
-   <!-- KULLANIM REHBERİ ALANI -->
+    <!-- KULLANIM REHBERİ ALANI -->
     <section class="guide-section">
       <h2 class="guide-title">📌 Kullanım Rehberi ve İpuçları</h2>
       <div class="guide-grid">
-        
         <div class="guide-block">
           <h3>1. Metin & Romen Rakamı Ekle</h3>
           <ul>
             <li>İstediğiniz metni, harfi veya Romen rakamını yazıp <strong>Ekle</strong> butonuna basın.</li>
-            <li>Eklenen metin haritanın altındaki boş alanda belirir; fareyle tutup istediğiniz konuma sürükleyebilirsiniz.</li>
+            <li>Eklenen metin haritanın altındaki boş alanda belirir; fareyle tutup istediğiniz ile veya bölgeye sürükleyebilirsiniz.</li>
             <li>Renk kutusuna tıklayarak açılan pencereden RGB, HEX veya Renksiz seçeneğini belirleyebilirsiniz.</li>
             <li>Ekrandan kaldırmak istediğiniz metnin üzerine <strong>çift tıklamanız</strong> yeterlidir.</li>
           </ul>
         </div>
-
         <div class="guide-block">
           <h3>2. Şekil & İşaret Ekle</h3>
           <ul>
             <li>Daire, üçgen, kare, beşgen, elips veya yıldız butonlarına basarak haritaya simge ekleyebilirsiniz.</li>
-            <li>Tüm şekiller fareyle harita üzerinde istenen şehre veya bölgeye kolayca sürüklenebilir.</li>
+            <li>Tüm şekiller fareyle harita üzerinde istenen noktaya veya merkeze kolayca sürüklenebilir.</li>
             <li>Şekil rengi kutusundan dolgu rengini veya şeffaf (renksiz) dolguyu seçebilirsiniz.</li>
             <li>Yanlış eklenen veya fazla olan şekilleri silmek için üzerine <strong>çift tıklayın</strong>.</li>
           </ul>
         </div>
-
         <div class="guide-block">
           <h3>3. Fiziki & Beşeri Katmanlar</h3>
           <ul>
-            <li><strong>Akarsu, Fay & Dağlar:</strong> Türkiye sınırları içine kırpılmış akarsular, aktif fay hatları (KAF/DAF/BAF) ve dağ sıralarını tek anahtarla açıp renklendirebilirsiniz.</li>
-            <li><strong>Komşu Ülkeler & Denizler:</strong> Komşu ülkeler silüetini ve deniz zeminini renklendirebilir; <strong>Karadeniz, Akdeniz, Marmara ve Ege Denizi</strong> yazılarını fareyle tutarak (Ege Denizi tek parça blok halinde) istediğiniz yere sürükleyebilirsiniz.</li>
-            <li><strong>Koordinat & İl İsimleri:</strong> 26°–45°D / 36°–42°K paralel-meridyen ağını açabilir; il isimlerini ayrı punto ve renkle gösterip çakışma olmaması için dilediğiniz konuma sürükleyebilirsiniz.</li>
+            <li><strong>Coğrafi Bölgeler:</strong> 7 coğrafi bölge sınırlarını kalın çizgilerle gösterir; bölge renklendirmesi için kullanabilirsiniz.</li>
+            <li><strong>Akarsu, Fay & Dağlar:</strong> Başlıca akarsular, göller, aktif fay hatları (KAF, DAF, BAF) ve sıradağları açıp renklendirebilirsiniz.</li>
+            <li><strong>Denizler & Koordinatlar:</strong> Çevre denizleri ve 36°–42° K, 26°–45° D koordinat ağını tek anahtarla ekleyebilirsiniz.</li>
           </ul>
         </div>
-
         <div class="guide-block">
           <h3>4. İl Seçimi & İndirme</h3>
           <ul>
             <li>İlleri doğrudan harita üzerinden veya <strong>İl Listesi</strong> arama kutusundan seçip renklendirebilirsiniz.</li>
             <li><strong>SVG (Vektör):</strong> Adobe Illustrator / InDesign'da katman katman düzenlemek için vektörel indirir.</li>
-            <li><strong>PNG / JPEG:</strong> Sunumlar ve sınav kağıtları için yüksek çözünürlüklü görsel çıktısı verir.</li>
+            <li><strong>PNG / JPEG:</strong> Sunumlar ve sınav kağıtları için yüksek çözünürlüklü (20 cm - 600 DPI) görsel çıktısı verir.</li>
           </ul>
         </div>
-
       </div>
     </section>
 
@@ -535,48 +339,21 @@
 
   </div>
 
-  <!-- ÖZEL RENK SEÇİCİ PENCERESİ (ADOBE TARZI) -->
-  <div id="cp-overlay" class="cp-overlay">
-    <div class="cp-dialog">
-      <div class="cp-header">
-        <span id="cp-title">Renk Seçici</span>
-        <span style="font-size: 11px; color: #94a3b8;">RGB / HEX / Renksiz</span>
-      </div>
-      <div class="cp-body">
-        <div id="cp-sv-box" class="cp-sv-box">
-          <div id="cp-sv-cursor" class="cp-sv-cursor"></div>
-        </div>
-        <div id="cp-hue-bar" class="cp-hue-bar">
-          <div id="cp-hue-cursor" class="cp-hue-cursor"></div>
-        </div>
-        <div class="cp-controls">
-          <div class="cp-preview-row">
-            <div id="cp-preview-box" class="cp-preview-box"></div>
-            <button type="button" id="cp-none-swatch" class="cp-none-swatch" title="Renksiz (Şeffaf)"></button>
-          </div>
-          <div class="cp-field"><label>R:</label><input id="cp-r" type="number" min="0" max="255" value="210"></div>
-          <div class="cp-field"><label>G:</label><input id="cp-g" type="number" min="0" max="255" value="40"></div>
-          <div class="cp-field"><label>B:</label><input id="cp-b" type="number" min="0" max="255" value="40"></div>
-          <div class="cp-field"><label>#:</label><input id="cp-hex" type="text" maxlength="6" value="D22828"></div>
-        </div>
-      </div>
-      <div class="cp-footer">
-        <button type="button" id="cp-cancel" class="cp-btn cp-btn-cancel">İptal</button>
-        <button type="button" id="cp-ok" class="cp-btn cp-btn-ok">Tamam</button>
-      </div>
-    </div>
-  </div>
+  <!-- Ortak Modüller -->
+  <script src="assets/js/color-picker.js"></script>
+  <script src="assets/js/map-tools.js"></script>
 
+  <!-- Türkiye Haritası Çekirdeği -->
   <script>
-    // Renk Durum Deposu
     const colorState = {
       base: "#cccccc",
       selected: "#d22828",
       boundary: "#000000",
+      region: "#1e293b",
       water: "#0284c7",
       fault: "#dc2626",
       mountain: "#78350f",
-      neighbor: "#eceae4",
+      neighbor: "#e2e8f0",
       sea: "#bae6fd",
       grid: "#64748b",
       allNames: "#000000",
@@ -588,12 +365,13 @@
     const colorTitles = {
       base: "Harita Rengi Seç",
       selected: "Seçili İl Rengi Seç",
-      boundary: "Sınır Çizgisi Rengi Seç",
+      boundary: "İl Sınır Çizgisi Rengi Seç",
+      region: "Coğrafi Bölge Sınırı Rengi Seç",
       water: "Akarsu & Göl Rengi Seç",
-      fault: "Aktif Fay Hatları Rengi Seç",
+      fault: "Fay Hatları Rengi Seç",
       mountain: "Dağ Sıraları Rengi Seç",
       neighbor: "Komşu Ülkeler Rengi Seç",
-      sea: "Deniz Rengi Seç",
+      sea: "Deniz & Boğaz Rengi Seç",
       grid: "Koordinat Ağı Rengi Seç",
       allNames: "Tüm İl İsimleri Rengi Seç",
       selectedNames: "Seçili İl İsimleri Rengi Seç",
@@ -601,20 +379,18 @@
       shape: "Şekil Rengi Seç"
     };
 
-    // Referanslar
-    const nameSizeInput = document.getElementById("province-name-size");
+    const allNameSizeInput = document.getElementById("all-name-size");
     const selNameSizeInput = document.getElementById("selected-name-size");
-    const labelSizeInput = document.getElementById("label-size");
-    const shapeSizeInput = document.getElementById("shape-size");
 
     const toggleBoundarySwitch = document.getElementById("toggle-boundaries");
+    const toggleRegionsSwitch = document.getElementById("toggle-regions");
     const toggleHydrologySwitch = document.getElementById("toggle-hydrology");
     const toggleFaultsSwitch = document.getElementById("toggle-faults");
     const toggleMountainsSwitch = document.getElementById("toggle-mountains");
     const toggleNeighborsSwitch = document.getElementById("toggle-neighbors");
     const toggleSeasSwitch = document.getElementById("toggle-seas");
     const toggleGridSwitch = document.getElementById("toggle-grid");
-    const toggleNamesSwitch = document.getElementById("toggle-province-names");
+    const toggleAllNamesSwitch = document.getElementById("toggle-all-names");
     const toggleSelectedNamesSwitch = document.getElementById("toggle-selected-names");
 
     const listContainer = document.getElementById("province-list");
@@ -622,278 +398,116 @@
     const tooltip = document.getElementById("tooltip");
     const container = document.getElementById("svg-container");
 
-    // Durum Değişkenleri
     let showBoundaries = false;
+    let showRegions = false;
     let showHydrology = false;
     let showFaults = false;
     let showMountains = false;
     let showNeighbors = false;
     let showSeas = false;
     let showGrid = false;
-    let showProvinceNames = false;
+    let showAllNames = false;
     let showSelectedNames = false;
 
+    let regionsBuilt = false;
     let hydrologyLoaded = false;
     let faultsLoaded = false;
     let mountainsLoaded = false;
     let neighborsLoaded = false;
     let seasBuilt = false;
     let gridBuilt = false;
-    
+
     const selectedProvinceColors = new Map();
     const provinceMap = new Map();
 
     let svgElement = null;
-    let pathGroup = null;
     let turkeyClipPath = null;
     let seasBgGroup = null;
     let neighborsGroup = null;
+    let pathGroup = null;
+    let regionsGroup = null;
+    let mountainsGroup = null;
     let hydrologyGroup = null;
     let faultsGroup = null;
-    let mountainsGroup = null;
     let gridGroup = null;
     let seaLabelsGroup = null;
-    let autoNamesGroup = null;
+    let allNamesGroup = null;
     let selectedNamesGroup = null;
     let labelGroup = null;
 
-    let initialViewBox = { x: 0, y: 0, w: 1000, h: 500 };
+    let initialViewBox = { x: -45, y: -22, w: 1060, h: 465 };
     let currentViewBox = { ...initialViewBox };
 
-    const trKey = str => String(str || "").toLocaleLowerCase("tr-TR").trim();
+    const PROVINCE_REGIONS = {
+      "edirne": "marmara", "kırklareli": "marmara", "tekirdağ": "marmara", "istanbul": "marmara",
+      "kocaeli": "marmara", "sakarya": "marmara", "yalova": "marmara", "bursa": "marmara",
+      "balıkesir": "marmara", "çanakkale": "marmara", "bilecik": "marmara",
+      "izmir": "ege", "manisa": "ege", "aydın": "ege", "denizli": "ege",
+      "muğla": "ege", "afyonkarahisar": "ege", "kütahya": "ege", "uşak": "ege",
+      "antalya": "akdeniz", "isparta": "akdeniz", "burdur": "akdeniz", "mersin": "akdeniz",
+      "adana": "akdeniz", "hatay": "akdeniz", "osmaniye": "akdeniz", "kahramanmaraş": "akdeniz",
+      "ankara": "icanadolu", "konya": "icanadolu", "eskişehir": "icanadolu", "kayseri": "icanadolu",
+      "sivas": "icanadolu", "yozgat": "icanadolu", "kırşehir": "icanadolu", "kırıkkale": "icanadolu",
+      "aksaray": "icanadolu", "niğde": "icanadolu", "nevşehir": "icanadolu", "karaman": "icanadolu", "çankırı": "icanadolu",
+      "zonguldak": "karadeniz", "karabük": "karadeniz", "bartın": "karadeniz", "kastamonu": "karadeniz",
+      "sinop": "karadeniz", "samsun": "karadeniz", "amasya": "karadeniz", "tokat": "karadeniz",
+      "çorum": "karadeniz", "ordu": "karadeniz", "giresun": "karadeniz", "trabzon": "karadeniz",
+      "rize": "karadeniz", "artvin": "karadeniz", "gümüşhane": "karadeniz", "bayburt": "karadeniz",
+      "bolu": "karadeniz", "düzce": "karadeniz",
+      "erzurum": "doguanadolu", "erzincan": "doguanadolu", "kars": "doguanadolu", "ardahan": "doguanadolu",
+      "ığdır": "doguanadolu", "ağrı": "doguanadolu", "van": "doguanadolu", "hakkari": "doguanadolu",
+      "muş": "doguanadolu", "bitlis": "doguanadolu", "bingöl": "doguanadolu", "tunceli": "doguanadolu",
+      "elazığ": "doguanadolu", "malatya": "doguanadolu",
+      "gaziantep": "guneydogu", "kilis": "guneydogu", "adıyaman": "guneydogu", "şanlıurfa": "guneydogu",
+      "diyarbakır": "guneydogu", "mardin": "guneydogu", "batman": "guneydogu", "siirt": "guneydogu", "şırnak": "guneydogu"
+    };
 
     const PROVINCE_OFFSETS = {
-      "antalya": { dx: 45, dy: -20 },
-      "izmir": { dx: 32, dy: 5 },
-      "balıkesir": { dx: 35, dy: 15 },
-      "çanakkale": { dx: 50, dy: 25 },
-      "muğla": { dx: 38, dy: -12 },
-      "istanbul": { dx: 0, dy: 8 },
-      "zonguldak": { dx: 0, dy: 10 },
-      "edirne": { dx: 15, dy: 0 },
-      "kırklareli": { dx: 10, dy: 0 }
+      "balıkesir": { dx: 0, dy: 6 },
+      "bursa": { dx: 0, dy: 4 },
+      "istanbul": { dx: -4, dy: -2 },
+      "çanakkale": { dx: 4, dy: 4 },
+      "izmir": { dx: 5, dy: 2 },
+      "muğla": { dx: 4, dy: -2 },
+      "antalya": { dx: 0, dy: -5 },
+      "mersin": { dx: 0, dy: -4 },
+      "adana": { dx: -2, dy: 2 },
+      "hatay": { dx: 2, dy: 2 },
+      "artvin": { dx: -2, dy: 3 },
+      "rize": { dx: 0, dy: 2 },
+      "trabzon": { dx: 0, dy: 2 },
+      "giresun": { dx: 0, dy: 3 },
+      "ordu": { dx: 0, dy: 2 },
+      "samsun": { dx: 0, dy: 3 },
+      "sinop": { dx: 0, dy: 4 },
+      "zonguldak": { dx: 0, dy: 3 },
+      "bartın": { dx: 0, dy: 2 },
+      "kocaeli": { dx: 2, dy: 2 },
+      "sakarya": { dx: 0, dy: 3 },
+      "yalova": { dx: 0, dy: 2 },
+      "van": { dx: 6, dy: 0 },
+      "bitlis": { dx: -4, dy: 2 },
+      "elazığ": { dx: -2, dy: 2 },
+      "şanlıurfa": { dx: 0, dy: -2 }
     };
 
-    // =========================================================
-    // ÖZEL RENK SEÇİCİ PENCERESİ
-    // =========================================================
-    const cpOverlay = document.getElementById("cp-overlay");
-    const cpTitle = document.getElementById("cp-title");
-    const cpSvBox = document.getElementById("cp-sv-box");
-    const cpSvCursor = document.getElementById("cp-sv-cursor");
-    const cpHueBar = document.getElementById("cp-hue-bar");
-    const cpHueCursor = document.getElementById("cp-hue-cursor");
-    const cpPreviewBox = document.getElementById("cp-preview-box");
-    const cpNoneSwatch = document.getElementById("cp-none-swatch");
-    const cpR = document.getElementById("cp-r");
-    const cpG = document.getElementById("cp-g");
-    const cpB = document.getElementById("cp-b");
-    const cpHex = document.getElementById("cp-hex");
+    const lonToX = lon => (lon - 25.5) * (1000 / 19.5);
+    const latToY = lat => (42.3 - lat) * (420 / 6.6);
 
-    let activeColorTarget = null;
-    let cpH = 0, cpS = 1, cpV = 1, cpIsNone = false;
-
-    function hsvToRgb(h, s, v) {
-      let c = v * s;
-      let x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-      let m = v - c;
-      let r1 = 0, g1 = 0, b1 = 0;
-      if (h < 60) { r1 = c; g1 = x; }
-      else if (h < 120) { r1 = x; g1 = c; }
-      else if (h < 180) { g1 = c; b1 = x; }
-      else if (h < 240) { g1 = x; b1 = c; }
-      else if (h < 300) { r1 = x; b1 = c; }
-      else { r1 = c; b1 = x; }
-      return {
-        r: Math.round((r1 + m) * 255),
-        g: Math.round((g1 + m) * 255),
-        b: Math.round((b1 + m) * 255)
-      };
-    }
-
-    function rgbToHsv(r, g, b) {
-      r /= 255; g /= 255; b /= 255;
-      let max = Math.max(r, g, b), min = Math.min(r, g, b);
-      let d = max - min;
-      let h = 0;
-      if (d !== 0) {
-        if (max === r) h = 60 * (((g - b) / d) % 6);
-        else if (max === g) h = 60 * ((b - r) / d + 2);
-        else h = 60 * ((r - g) / d + 4);
+    function calcRingArea(ring) {
+      let area = 0;
+      for (let i = 0; i < ring.length - 1; i++) {
+        area += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
       }
-      if (h < 0) h += 360;
-      let s = max === 0 ? 0 : d / max;
-      return { h, s, v: max };
+      return Math.abs(area) / 2;
     }
-
-    function rgbToHex(r, g, b) {
-      return [r, g, b].map(x => Math.max(0, Math.min(255, x)).toString(16).padStart(2, "0")).join("").toUpperCase();
-    }
-
-    function hexToRgb(hex) {
-      hex = hex.replace(/[^0-9A-Fa-f]/g, "");
-      if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
-      if (hex.length !== 6) return null;
-      return {
-        r: parseInt(hex.slice(0, 2), 16),
-        g: parseInt(hex.slice(2, 4), 16),
-        b: parseInt(hex.slice(4, 6), 16)
-      };
-    }
-
-    function refreshPickerUI() {
-      const hueRgb = hsvToRgb(cpH, 1, 1);
-      cpSvBox.style.backgroundColor = `rgb(${hueRgb.r}, ${hueRgb.g}, ${hueRgb.b})`;
-      cpSvCursor.style.left = `${cpS * 200}px`;
-      cpSvCursor.style.top = `${(1 - cpV) * 200}px`;
-      cpHueCursor.style.top = `${(cpH / 360) * 200}px`;
-
-      const { r, g, b } = hsvToRgb(cpH, cpS, cpV);
-      const hex = rgbToHex(r, g, b);
-      cpR.value = r;
-      cpG.value = g;
-      cpB.value = b;
-      cpHex.value = hex;
-
-      cpNoneSwatch.classList.toggle("active", cpIsNone);
-      cpPreviewBox.classList.toggle("is-none", cpIsNone);
-      if (!cpIsNone) cpPreviewBox.style.background = `#${hex}`;
-    }
-
-    function openColorPicker(targetKey) {
-      activeColorTarget = targetKey;
-      cpTitle.textContent = colorTitles[targetKey] || "Renk Seçici";
-      const currentVal = colorState[targetKey];
-      if (currentVal === "none") {
-        cpIsNone = true;
-        cpH = 0; cpS = 0; cpV = 1;
-      } else {
-        cpIsNone = false;
-        const rgb = hexToRgb(currentVal) || { r: 210, g: 40, b: 40 };
-        const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-        cpH = hsv.h; cpS = hsv.s; cpV = hsv.v;
-      }
-      refreshPickerUI();
-      cpOverlay.classList.add("open");
-    }
-
-    function handleSvMove(e) {
-      const rect = cpSvBox.getBoundingClientRect();
-      cpS = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      cpV = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
-      cpIsNone = false;
-      refreshPickerUI();
-    }
-    cpSvBox.onmousedown = (e) => {
-      handleSvMove(e);
-      const onMove = (ev) => handleSvMove(ev);
-      const onUp = () => { document.removeEventListener("mousemove", onMove); document.removeEventListener("mouseup", onUp); };
-      document.addEventListener("mousemove", onMove);
-      document.addEventListener("mouseup", onUp);
-    };
-
-    function handleHueMove(e) {
-      const rect = cpHueBar.getBoundingClientRect();
-      cpH = Math.max(0, Math.min(359.9, ((e.clientY - rect.top) / rect.height) * 360));
-      cpIsNone = false;
-      refreshPickerUI();
-    }
-    cpHueBar.onmousedown = (e) => {
-      handleHueMove(e);
-      const onMove = (ev) => handleHueMove(ev);
-      const onUp = () => { document.removeEventListener("mousemove", onMove); document.removeEventListener("mouseup", onUp); };
-      document.addEventListener("mousemove", onMove);
-      document.addEventListener("mouseup", onUp);
-    };
-
-    [cpR, cpG, cpB].forEach(inp => {
-      inp.oninput = () => {
-        const r = Math.max(0, Math.min(255, parseInt(cpR.value || 0, 10)));
-        const g = Math.max(0, Math.min(255, parseInt(cpG.value || 0, 10)));
-        const b = Math.max(0, Math.min(255, parseInt(cpB.value || 0, 10)));
-        const hsv = rgbToHsv(r, g, b);
-        cpH = hsv.h; cpS = hsv.s; cpV = hsv.v;
-        cpIsNone = false;
-        refreshPickerUI();
-      };
-    });
-
-    cpHex.oninput = () => {
-      const rgb = hexToRgb(cpHex.value);
-      if (rgb) {
-        const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-        cpH = hsv.h; cpS = hsv.s; cpV = hsv.v;
-        cpIsNone = false;
-        refreshPickerUI();
-      }
-    };
-
-    cpNoneSwatch.onclick = () => {
-      cpIsNone = !cpIsNone;
-      refreshPickerUI();
-    };
-
-    document.getElementById("cp-cancel").onclick = () => cpOverlay.classList.remove("open");
-    cpOverlay.onclick = (e) => { if (e.target === cpOverlay) cpOverlay.classList.remove("open"); };
-
-    document.getElementById("cp-ok").onclick = () => {
-      if (activeColorTarget) {
-        const { r, g, b } = hsvToRgb(cpH, cpS, cpV);
-        const newVal = cpIsNone ? "none" : `#${rgbToHex(r, g, b)}`;
-        colorState[activeColorTarget] = newVal;
-
-        const previewEl = document.getElementById(`preview-${activeColorTarget}`);
-        if (previewEl) {
-          previewEl.classList.toggle("is-none", newVal === "none");
-          if (newVal !== "none") previewEl.style.background = newVal;
-        }
-        updateStyles();
-      }
-      cpOverlay.classList.remove("open");
-    };
-
-    document.querySelectorAll(".swatch-btn").forEach(btn => {
-      btn.onclick = () => openColorPicker(btn.getAttribute("data-color-target"));
-    });
-
-    // =========================================================
-    // GİTHUB DİNAMİK SÜRÜM BİLGİSİ
-    // =========================================================
-    (async function loadGitHubVersion() {
-      const badge = document.getElementById("version-info");
-      if (!badge) return;
-      const fileName = location.pathname.split("/").pop() || "dilsizTurkiyeHaritasi.html";
-      try {
-        const res = await fetch(`https://api.github.com/repos/behiyegok/cografyacinincantasi/commits?path=${fileName}`);
-        if (!res.ok) throw new Error();
-        const commits = await res.json();
-        if (commits.length > 0) {
-          const lastDate = new Date(commits[0].commit.committer.date);
-          const formattedDate = lastDate.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
-          badge.textContent = `v1.${commits.length} • Son Güncelleme: ${formattedDate}`;
-        }
-      } catch {
-        badge.textContent = "v1.6 • Güncel Sürüm";
-      }
-    })();
-
-    // =========================================================
-    // KOORDİNAT & GEOJSON YARDIMCILARI
-    // =========================================================
-    const lonToX = lon => (lon - 25.5) * 52;
-    const latToY = lat => (42.5 - lat) * 65;
 
     function getVisualCenter(key, geometry) {
       let targetPolygon = geometry.coordinates;
       if (geometry.type === "MultiPolygon") {
         let maxArea = 0;
         geometry.coordinates.forEach(poly => {
-          let pts = poly[0];
-          let area = 0;
-          for (let i = 0; i < pts.length - 1; i++) {
-            area += pts[i][0] * pts[i+1][1] - pts[i+1][0] * pts[i][1];
-          }
-          area = Math.abs(area) / 2;
+          const area = calcRingArea(poly[0]);
           if (area > maxArea) {
             maxArea = area;
             targetPolygon = [poly[0]];
@@ -915,7 +529,6 @@
         cx += PROVINCE_OFFSETS[key].dx;
         cy += PROVINCE_OFFSETS[key].dy;
       }
-
       return { x: cx, y: cy };
     }
 
@@ -923,8 +536,7 @@
       let d = "";
       if (geometry.type === "LineString") {
         geometry.coordinates.forEach((coord, i) => {
-          const x = lonToX(coord[0]);
-          const y = latToY(coord[1]);
+          const x = lonToX(coord[0]), y = latToY(coord[1]);
           d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
         });
         return d;
@@ -932,8 +544,7 @@
       if (geometry.type === "MultiLineString") {
         geometry.coordinates.forEach(line => {
           line.forEach((coord, i) => {
-            const x = lonToX(coord[0]);
-            const y = latToY(coord[1]);
+            const x = lonToX(coord[0]), y = latToY(coord[1]);
             d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
           });
         });
@@ -943,8 +554,7 @@
       coords.forEach(polygon => {
         polygon.forEach(ring => {
           ring.forEach((coord, i) => {
-            const x = lonToX(coord[0]);
-            const y = latToY(coord[1]);
+            const x = lonToX(coord[0]), y = latToY(coord[1]);
             d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
           });
           d += " Z ";
@@ -953,70 +563,93 @@
       return d;
     }
 
-    function clippedLineToPath(geometry, minLon = 25.60, maxLon = 44.85, minLat = 35.80, maxLat = 42.15) {
-      let d = "";
-      const lines = geometry.type === "LineString" ? [geometry.coordinates] : geometry.coordinates;
-      lines.forEach(line => {
-        let penDown = false;
-        line.forEach(coord => {
-          const [lon, lat] = coord;
-          if (lon >= minLon && lon <= maxLon && lat >= minLat && lat <= maxLat) {
-            const x = lonToX(lon);
-            const y = latToY(lat);
-            d += !penDown ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
-            penDown = true;
-          } else {
-            penDown = false;
-          }
+    function buildRegionsLayer(features) {
+      if (regionsBuilt || !regionsGroup) return;
+      regionsBuilt = true;
+
+      const edgeCount = new Map();
+      const edgeCoords = new Map();
+
+      features.forEach(f => {
+        const name = f.properties.name || f.properties.NAME_1 || f.properties.il || "";
+        const reg = PROVINCE_REGIONS[MapTools.trKey(name)] || "other";
+        const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+
+        polys.forEach(poly => {
+          poly.forEach(ring => {
+            for (let i = 0; i < ring.length - 1; i++) {
+              const p1 = `${ring[i][0].toFixed(3)},${ring[i][1].toFixed(3)}`;
+              const p2 = `${ring[i + 1][0].toFixed(3)},${ring[i + 1][1].toFixed(3)}`;
+              const edgeKey = p1 < p2 ? `${p1}|${p2}` : `${p2}|${p1}`;
+
+              if (!edgeCount.has(edgeKey)) {
+                edgeCount.set(edgeKey, new Set());
+                edgeCoords.set(edgeKey, [ring[i], ring[i + 1]]);
+              }
+              edgeCount.get(edgeKey).add(reg);
+            }
+          });
         });
       });
-      return d;
+
+      let d = "";
+      edgeCount.forEach((regs, edgeKey) => {
+        if (regs.size > 1) {
+          const [c1, c2] = edgeCoords.get(edgeKey);
+          d += `M ${lonToX(c1[0]).toFixed(2)} ${latToY(c1[1]).toFixed(2)} L ${lonToX(c2[0]).toFixed(2)} ${latToY(c2[1]).toFixed(2)} `;
+        }
+      });
+
+      const regionPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      regionPath.setAttribute("d", d);
+      regionPath.setAttribute("fill", "none");
+      regionPath.setAttribute("stroke", colorState.region);
+      regionPath.setAttribute("stroke-width", "1.75");
+      regionPath.setAttribute("class", "region-border-line");
+      regionsGroup.appendChild(regionPath);
+      updateStyles();
     }
 
-    // 1. HİDROGRAFYA (Akarsu & Göller)
     async function loadHydrologyData() {
       if (hydrologyLoaded || !hydrologyGroup) return;
       hydrologyLoaded = true;
-
-      const isPolygonInTurkey = (coords) => {
-        const flat = coords.flat(3);
-        for (let i = 0; i < flat.length; i += 2) {
-          if (flat[i] >= 25.60 && flat[i] <= 44.85 && flat[i + 1] >= 35.80 && flat[i + 1] <= 42.15) return true;
-        }
-        return false;
-      };
-
       try {
         const [riversRes, lakesRes] = await Promise.all([
           fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson"),
           fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson")
         ]);
 
+        const isInTurkeyBox = (geom) => {
+          const str = JSON.stringify(geom.coordinates);
+          const nums = str.match(/-?\d+\.\d+/g);
+          if (!nums) return false;
+          for (let i = 0; i < nums.length; i += 2) {
+            const lon = parseFloat(nums[i]), lat = parseFloat(nums[i + 1]);
+            if (lon >= 25.0 && lon <= 45.5 && lat >= 35.5 && lat <= 42.5) return true;
+          }
+          return false;
+        };
+
         if (riversRes.ok) {
           const riversData = await riversRes.json();
-          riversData.features.forEach(f => {
-            if (!f.geometry) return;
-            const dStr = clippedLineToPath(f.geometry);
-            if (!dStr) return;
+          riversData.features.filter(f => f.geometry && isInTurkeyBox(f.geometry)).forEach(f => {
             const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            p.setAttribute("d", dStr);
+            p.setAttribute("d", geoJsonToSvgPath(f.geometry));
             p.setAttribute("fill", "none");
             p.setAttribute("stroke", colorState.water);
-            p.setAttribute("stroke-width", "1.4");
+            p.setAttribute("stroke-width", "1.3");
             p.setAttribute("class", "hydro-river");
             hydrologyGroup.appendChild(p);
           });
         }
-
         if (lakesRes.ok) {
           const lakesData = await lakesRes.json();
-          lakesData.features.forEach(f => {
-            if (!f.geometry || !isPolygonInTurkey(f.geometry.coordinates)) return;
+          lakesData.features.filter(f => f.geometry && isInTurkeyBox(f.geometry)).forEach(f => {
             const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
             p.setAttribute("d", geoJsonToSvgPath(f.geometry));
             p.setAttribute("fill", colorState.water);
             p.setAttribute("stroke", colorState.water);
-            p.setAttribute("stroke-width", "0.8");
+            p.setAttribute("stroke-width", "0.7");
             p.setAttribute("class", "hydro-lake");
             hydrologyGroup.appendChild(p);
           });
@@ -1027,79 +660,59 @@
       }
     }
 
-    // 2. AKTİF FAY HATLARI (KAF, DAF, BAF)
-    async function loadFaultsData() {
+    function loadFaultsData() {
       if (faultsLoaded || !faultsGroup) return;
       faultsLoaded = true;
-
-      try {
-        const res = await fetch("https://raw.githubusercontent.com/GEMScienceTools/gem-global-active-faults/master/geojson/gem_active_faults.geojson");
-        if (!res.ok) throw new Error("Fay verisi çekilemedi.");
-        const data = await res.json();
-
-        data.features.forEach(f => {
-          if (!f.geometry) return;
-          const dStr = clippedLineToPath(f.geometry, 25.8, 44.8, 35.9, 42.1);
-          if (!dStr) return;
-          const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          p.setAttribute("d", dStr);
-          p.setAttribute("fill", "none");
-          p.setAttribute("stroke", colorState.fault);
-          p.setAttribute("stroke-width", "1.5");
-          p.setAttribute("stroke-dasharray", "4 2.5");
-          p.setAttribute("class", "fault-line");
-          faultsGroup.appendChild(p);
+      const faults = [
+        [[26.3, 40.3], [27.3, 40.7], [28.8, 40.8], [30.4, 40.7], [31.5, 40.8], [33.2, 41.0], [35.0, 41.1], [36.8, 40.7], [38.5, 40.2], [40.2, 39.7], [41.5, 39.2]],
+        [[36.1, 36.2], [36.7, 37.1], [37.6, 37.8], [38.8, 38.4], [40.1, 38.9], [41.5, 39.2]],
+        [[27.0, 38.4], [28.2, 38.3], [29.4, 38.1]],
+        [[27.2, 37.8], [28.5, 37.9], [29.8, 37.8]],
+        [[26.9, 39.1], [28.0, 39.2], [29.1, 39.0]]
+      ];
+      faults.forEach(line => {
+        let d = "";
+        line.forEach((c, i) => {
+          const x = lonToX(c[0]), y = latToY(c[1]);
+          d += i === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
         });
-        updateStyles();
-      } catch (err) {
-        console.warn("Fay hattı verisi yüklenemedi:", err);
-      }
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", d);
+        p.setAttribute("fill", "none");
+        p.setAttribute("stroke", colorState.fault);
+        p.setAttribute("stroke-width", "1.6");
+        p.setAttribute("stroke-dasharray", "5 3");
+        p.setAttribute("class", "fault-line");
+        faultsGroup.appendChild(p);
+      });
+      updateStyles();
     }
 
-    // 3. DAĞ SIRALARI (Kartografik Sıra Üçgen Zirveler ▲▲▲)
     function loadMountainsData() {
       if (mountainsLoaded || !mountainsGroup) return;
       mountainsLoaded = true;
-
       const mountainRanges = [
-        // Kuzey Anadolu Dağları (Küre, Ilgaz, Köroğlu, Canik, Doğu Karadeniz)
-        [[30.8, 40.8], [32.0, 41.2], [33.4, 41.4], [34.7, 41.2]],
-        [[35.5, 40.9], [36.8, 40.7], [38.0, 40.5]],
-        [[38.6, 40.5], [40.0, 40.6], [41.5, 40.8], [42.6, 41.1]],
-        // Toros Dağları (Batı, Orta ve Güneydoğu Toroslar)
-        [[29.3, 36.8], [30.2, 37.3], [31.2, 37.4]],
-        [[31.8, 37.1], [32.9, 36.9], [34.2, 37.3], [35.5, 37.8], [36.8, 38.2]],
-        [[37.4, 38.1], [39.0, 38.4], [40.8, 38.4], [42.5, 37.9], [44.0, 37.5]],
-        // Ege Kırıklı Dağları (Kaz, Madra, Yunt, Bozdağlar, Aydın, Menteşe)
-        [[26.7, 39.7], [27.5, 39.7]],
-        [[27.2, 39.2], [27.9, 39.1]],
-        [[27.4, 38.4], [28.4, 38.4]],
-        [[27.5, 37.9], [28.6, 37.9]],
-        [[27.8, 37.3], [28.7, 37.1]],
-        // İç Anadolu Volkanik Sırası & Doğu Anadolu Sıradağları
-        [[34.0, 38.0], [34.6, 38.5], [35.4, 38.6]],
-        [[39.5, 39.6], [41.2, 39.7], [43.0, 39.8], [44.2, 39.7]]
+        [[31.5, 41.3], [33.5, 41.5], [35.2, 41.2]],
+        [[36.5, 40.7], [38.5, 40.6], [40.5, 40.8], [42.0, 41.0]],
+        [[29.8, 36.6], [31.5, 37.1], [33.0, 36.8], [34.8, 37.3], [36.2, 37.9], [37.5, 38.3]],
+        [[38.5, 38.6], [40.5, 38.7], [42.5, 38.4], [44.0, 37.6]],
+        [[39.0, 39.6], [41.2, 39.7], [43.5, 39.7]],
+        [[27.3, 39.7], [28.5, 39.5], [29.2, 40.0]],
+        [[27.4, 38.6], [28.6, 38.5]],
+        [[27.6, 38.1], [28.8, 38.0]],
+        [[27.5, 37.5], [28.5, 37.4]]
       ];
-
       mountainRanges.forEach(coords => {
         for (let i = 0; i < coords.length - 1; i++) {
-          const x1 = lonToX(coords[i][0]);
-          const y1 = latToY(coords[i][1]);
-          const x2 = lonToX(coords[i + 1][0]);
-          const y2 = latToY(coords[i + 1][1]);
-
+          const x1 = lonToX(coords[i][0]), y1 = latToY(coords[i][1]);
+          const x2 = lonToX(coords[i + 1][0]), y2 = latToY(coords[i + 1][1]);
           const dist = Math.hypot(x2 - x1, y2 - y1);
-          const step = 11;
-          const count = Math.max(1, Math.floor(dist / step));
-
+          const count = Math.max(1, Math.floor(dist / 12));
           for (let j = 0; j < count; j++) {
             const t = (j + 0.5) / count;
-            const cx = x1 + (x2 - x1) * t;
-            const cy = y1 + (y2 - y1) * t;
-
+            const cx = x1 + (x2 - x1) * t, cy = y1 + (y2 - y1) * t;
             const tri = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-            const w = 4.2;
-            const h = 5.5;
+            const w = 4.2, h = 5.5;
             tri.setAttribute("points", `${(cx - w).toFixed(1)},${(cy + h * 0.4).toFixed(1)} ${cx.toFixed(1)},${(cy - h * 0.6).toFixed(1)} ${(cx + w).toFixed(1)},${(cy + h * 0.4).toFixed(1)}`);
             tri.setAttribute("fill", colorState.mountain);
             tri.setAttribute("class", "mountain-peak");
@@ -1110,145 +723,81 @@
       updateStyles();
     }
 
-    // 4. KOMŞU ÜLKELER KATMANI (Kıbrıs Adası Tam Görünecek Şekilde)
     async function loadNeighborsData() {
       if (neighborsLoaded || !neighborsGroup) return;
       neighborsLoaded = true;
-
-      const neighborIsos = ["GRC", "BGR", "GEO", "ARM", "AZE", "IRN", "IRQ", "SYR", "CYP", "CYN"];
-      const minLon = 24.4, maxLon = 46.2, minLat = 33.8, maxLat = 43.3;
-
       try {
-        const res = await fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson");
-        if (res.ok) {
-          const data = await res.json();
-          data.features.forEach(f => {
-            const iso = f.properties.ADM0_A3 || f.properties.ISO_A3;
-            if (!neighborIsos.includes(iso) || !f.geometry) return;
-
-            const isCyprus = iso === "CYP" || iso === "CYN";
-            const coords = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-            let d = "";
-            coords.forEach(poly => {
-              poly.forEach(ring => {
-                const nearTurkey = ring.some(c => c[0] >= minLon && c[0] <= maxLon && c[1] >= minLat && c[1] <= maxLat);
-                if (!nearTurkey) return;
-                ring.forEach((c, i) => {
-                  const lon = isCyprus ? c[0] : Math.max(minLon, Math.min(maxLon, c[0]));
-                  const lat = isCyprus ? c[1] : Math.max(minLat, Math.min(maxLat, c[1]));
-                  const x = lonToX(lon);
-                  const y = latToY(lat);
-                  d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
-                });
-                d += " Z ";
-              });
-            });
-
-            if (d) {
-              const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-              p.setAttribute("d", d);
-              p.setAttribute("fill", colorState.neighbor);
-              p.setAttribute("stroke", "#cbd5e1");
-              p.setAttribute("stroke-width", "0.8");
-              p.setAttribute("class", "neighbor-country");
-              neighborsGroup.appendChild(p);
-            }
-          });
-        }
+        const res = await fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson");
+        if (!res.ok) return;
+        const data = await res.json();
+        const targetNeighbors = ["Greece", "Bulgaria", "Georgia", "Armenia", "Azerbaijan", "Iran", "Iraq", "Syria", "Cyprus", "Northern Cyprus"];
+        data.features.filter(f => targetNeighbors.includes(f.properties.ADMIN || f.properties.name)).forEach(f => {
+          const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          p.setAttribute("d", geoJsonToSvgPath(f.geometry));
+          p.setAttribute("fill", colorState.neighbor);
+          p.setAttribute("stroke", "#94a3b8");
+          p.setAttribute("stroke-width", "0.6");
+          p.setAttribute("class", "neighbor-country");
+          neighborsGroup.appendChild(p);
+        });
         updateStyles();
       } catch (err) {
-        console.warn("Komşu ülkeler verisi yüklenemedi:", err);
+        console.warn("Komşu ülkeler yüklenemedi:", err);
       }
     }
 
-   // 5. DENİZLER KATMANI (Çakışmasız Konumlar & Tek Parça Sürüklenebilir Ege Denizi)
     function buildSeasLayer() {
       if (seasBuilt || !seasBgGroup || !seaLabelsGroup) return;
       seasBuilt = true;
 
       const seaRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      seaRect.setAttribute("x", lonToX(23.5));
-      seaRect.setAttribute("y", latToY(43.8));
-      seaRect.setAttribute("width", lonToX(47.0) - lonToX(23.5));
-      seaRect.setAttribute("height", latToY(33.2) - latToY(43.8));
+      seaRect.setAttribute("x", 0);
+      seaRect.setAttribute("y", 0);
+      seaRect.setAttribute("width", 1000);
+      seaRect.setAttribute("height", 420);
       seaRect.setAttribute("fill", colorState.sea);
       seaRect.setAttribute("class", "sea-bg-rect");
       seasBgGroup.appendChild(seaRect);
 
-    const horizontalSeas = [
-        { name: "K A R A D E N İ Z", lon: 33.6, lat: 42.34, size: "11" },
-        { name: "A K D E N İ Z", lon: 33.5, lat: 35.82, size: "11" },
-        { name: "Marmara Denizi", lon: 28.05, lat: 40.72, size: "8" }
+      const seaLabels = [
+        { name: "KARADENİZ", lon: 34.8, lat: 41.8, size: "13" },
+        { name: "EGE DENİZİ", lon: 25.9, lat: 38.6, size: "11" },
+        { name: "AKDENİZ", lon: 31.8, lat: 36.1, size: "13" },
+        { name: "Marmara Denizi", lon: 28.2, lat: 40.7, size: "7.5" },
+        { name: "İstanbul Boğazı", lon: 29.05, lat: 41.15, size: "6.5" },
+        { name: "Çanakkale Boğazı", lon: 26.4, lat: 40.15, size: "6.5" }
       ];
 
-      horizontalSeas.forEach(sea => {
+      seaLabels.forEach(item => {
         const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        t.setAttribute("class", "sea-label");
-        t.setAttribute("x", lonToX(sea.lon));
-        t.setAttribute("y", latToY(sea.lat));
-        t.setAttribute("font-size", sea.size);
+        t.setAttribute("x", lonToX(item.lon));
+        t.setAttribute("y", latToY(item.lat));
+        t.setAttribute("font-size", item.size);
         t.setAttribute("font-family", "Helvetica");
         t.setAttribute("font-weight", "bold");
         t.setAttribute("fill", "#000000");
         t.setAttribute("text-anchor", "middle");
-        t.textContent = sea.name;
-        makeInteractive(t);
+        t.setAttribute("class", "draggable-label");
+        t.textContent = item.name;
+        MapTools.makeInteractive(t, () => svgElement, () => currentViewBox);
         seaLabelsGroup.appendChild(t);
       });
-
-      // EGE DENİZİ (Tek grup halinde birlikte sürüklenir)
-      const egeGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      egeGroup.setAttribute("class", "sea-label");
-      egeGroup.setAttribute("transform", "translate(0, 0)");
-
-      const egeLetters = ["E", "G", "E", "", "D", "E", "N", "İ", "Z", "İ"];
-      const egeX = lonToX(25.25);
-      const egeStartY = latToY(39.75);
-      const lineStep = 12;
-
-      egeLetters.forEach((ch, idx) => {
-        if (!ch) return;
-        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        t.setAttribute("x", egeX);
-        t.setAttribute("y", egeStartY + idx * lineStep);
-        t.setAttribute("font-size", "10");
-        t.setAttribute("font-family", "Helvetica");
-        t.setAttribute("font-weight", "bold");
-        t.setAttribute("fill", "#000000");
-        t.setAttribute("text-anchor", "middle");
-        t.textContent = ch;
-        egeGroup.appendChild(t);
-      });
-
-      makeInteractive(egeGroup);
-      seaLabelsGroup.appendChild(egeGroup);
 
       updateStyles();
     }
 
-    // 6. KOORDİNAT AĞI (26°–45°D ve 36°–42°K tam sınır uçlarına teğet)
     function buildCoordinateGrid() {
-      if (gridBuilt || !gridGroup || !pathGroup) return;
+      if (gridBuilt || !gridGroup) return;
       gridBuilt = true;
 
-      const bbox = pathGroup.getBBox();
-      const lons = [26, 29, 32, 35, 38, 41, 45];
+      const lons = [26, 30, 33, 36, 39, 42, 45];
       const lats = [36, 38, 40, 42];
 
-      const topY = bbox.y - 16;
-      const botY = bbox.y + bbox.height + 16;
-      const leftX = bbox.x - 16;
-      const rightX = bbox.x + bbox.width + 16;
-
       lons.forEach(lon => {
-        const ratio = (lon - 26) / (45 - 26);
-        const x = bbox.x + ratio * bbox.width;
-
+        const x = lonToX(lon);
         const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", x);
-        line.setAttribute("y1", topY);
-        line.setAttribute("x2", x);
-        line.setAttribute("y2", botY);
+        line.setAttribute("x1", x); line.setAttribute("y1", 0);
+        line.setAttribute("x2", x); line.setAttribute("y2", 420);
         line.setAttribute("stroke", colorState.grid);
         line.setAttribute("stroke-width", "0.75");
         line.setAttribute("stroke-dasharray", "3 3");
@@ -1256,9 +805,8 @@
         gridGroup.appendChild(line);
 
         const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        label.setAttribute("x", x);
-        label.setAttribute("y", topY - 4);
-        label.setAttribute("font-size", "9.5");
+        label.setAttribute("x", x); label.setAttribute("y", -5);
+        label.setAttribute("font-size", "9");
         label.setAttribute("font-family", "Helvetica");
         label.setAttribute("font-weight", "bold");
         label.setAttribute("fill", colorState.grid);
@@ -1269,14 +817,10 @@
       });
 
       lats.forEach(lat => {
-        const ratio = (42 - lat) / (42 - 36);
-        const y = bbox.y + ratio * bbox.height;
-
+        const y = latToY(lat);
         const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", leftX);
-        line.setAttribute("y1", y);
-        line.setAttribute("x2", rightX);
-        line.setAttribute("y2", y);
+        line.setAttribute("x1", 0); line.setAttribute("y1", y);
+        line.setAttribute("x2", 1000); line.setAttribute("y2", y);
         line.setAttribute("stroke", colorState.grid);
         line.setAttribute("stroke-width", "0.75");
         line.setAttribute("stroke-dasharray", "3 3");
@@ -1284,9 +828,8 @@
         gridGroup.appendChild(line);
 
         const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        label.setAttribute("x", leftX - 4);
-        label.setAttribute("y", y + 3);
-        label.setAttribute("font-size", "9.5");
+        label.setAttribute("x", -5); label.setAttribute("y", y + 3);
+        label.setAttribute("font-size", "9");
         label.setAttribute("font-family", "Helvetica");
         label.setAttribute("font-weight", "bold");
         label.setAttribute("fill", colorState.grid);
@@ -1298,10 +841,9 @@
 
       updateStyles();
     }
-    
+
     function updateStyles() {
       if (!svgElement) return;
-
       const defaultFill = colorState.base;
       const boundaryCol = colorState.boundary;
 
@@ -1310,27 +852,25 @@
         const fillColor = isSelected ? selectedProvinceColors.get(key) : defaultFill;
 
         entry.path.setAttribute("fill", fillColor);
-        
         if (showBoundaries && boundaryCol !== "none") {
           entry.path.setAttribute("stroke", boundaryCol);
-          entry.path.setAttribute("stroke-width", "1.2");
+          entry.path.setAttribute("stroke-width", "0.85");
         } else {
           entry.path.setAttribute("stroke", fillColor === "none" ? "none" : fillColor);
-          entry.path.setAttribute("stroke-width", "0.8");
+          entry.path.setAttribute("stroke-width", "0.45");
         }
 
-        if (entry.selectedNameText) {
-          entry.selectedNameText.style.display = isSelected ? "block" : "none";
-        }
+        if (entry.selectedNameText) entry.selectedNameText.style.display = isSelected ? "block" : "none";
 
         entry.button.classList.toggle("is-selected", isSelected);
-        const indicator = entry.button.querySelector(".province-color-indicator");
+        const indicator = entry.button.querySelector(".entity-color-indicator");
         if (indicator) {
           indicator.classList.toggle("is-none", fillColor === "none");
           indicator.style.background = fillColor === "none" ? "#ffffff" : fillColor;
         }
       });
 
+      if (regionsGroup) regionsGroup.querySelectorAll(".region-border-line").forEach(el => el.setAttribute("stroke", colorState.region));
       if (hydrologyGroup) {
         const wCol = colorState.water;
         hydrologyGroup.querySelectorAll(".hydro-river").forEach(el => el.setAttribute("stroke", wCol));
@@ -1339,36 +879,21 @@
           el.setAttribute("stroke", wCol);
         });
       }
-
-      if (faultsGroup) {
-        faultsGroup.querySelectorAll(".fault-line").forEach(el => el.setAttribute("stroke", colorState.fault));
-      }
-
-      if (mountainsGroup) {
-        mountainsGroup.querySelectorAll(".mountain-peak").forEach(el => el.setAttribute("fill", colorState.mountain));
-      }
-
-      if (neighborsGroup) {
-        neighborsGroup.querySelectorAll(".neighbor-country").forEach(el => el.setAttribute("fill", colorState.neighbor));
-      }
-
-      if (seasBgGroup) {
-        seasBgGroup.querySelectorAll(".sea-bg-rect").forEach(el => el.setAttribute("fill", colorState.sea));
-      }
-
+      if (faultsGroup) faultsGroup.querySelectorAll(".fault-line").forEach(el => el.setAttribute("stroke", colorState.fault));
+      if (mountainsGroup) mountainsGroup.querySelectorAll(".mountain-peak").forEach(el => el.setAttribute("fill", colorState.mountain));
+      if (neighborsGroup) neighborsGroup.querySelectorAll(".neighbor-country").forEach(el => el.setAttribute("fill", colorState.neighbor));
+      if (seasBgGroup) seasBgGroup.querySelectorAll(".sea-bg-rect").forEach(el => el.setAttribute("fill", colorState.sea));
       if (gridGroup) {
         gridGroup.querySelectorAll(".coord-line").forEach(el => el.setAttribute("stroke", colorState.grid));
         gridGroup.querySelectorAll(".coord-text").forEach(el => el.setAttribute("fill", colorState.grid));
       }
-
-      if (autoNamesGroup) {
-        const fontSize = nameSizeInput.value || 10;
-        autoNamesGroup.querySelectorAll(".auto-province-name").forEach(el => {
+      if (allNamesGroup) {
+        const fontSize = allNameSizeInput.value || 8;
+        allNamesGroup.querySelectorAll(".auto-province-name").forEach(el => {
           el.setAttribute("fill", colorState.allNames);
           el.setAttribute("font-size", fontSize);
         });
       }
-
       if (selectedNamesGroup) {
         const selFontSize = selNameSizeInput.value || 10;
         selectedNamesGroup.querySelectorAll(".selected-province-name").forEach(el => {
@@ -1381,180 +906,9 @@
     }
 
     function toggleProvince(key) {
-      if (selectedProvinceColors.has(key)) {
-        selectedProvinceColors.delete(key);
-      } else {
-        selectedProvinceColors.set(key, colorState.selected);
-      }
+      if (selectedProvinceColors.has(key)) selectedProvinceColors.delete(key);
+      else selectedProvinceColors.set(key, colorState.selected);
       updateStyles();
-    }
-
-    async function initMap() {
-      try {
-        const res = await fetch("https://raw.githubusercontent.com/cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json");
-        if (!res.ok) throw new Error("GeoJSON çekilemedi.");
-        const data = await res.json();
-
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svgElement = svg;
-
-        const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-        turkeyClipPath = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
-        turkeyClipPath.setAttribute("id", "turkey-clip");
-        defs.appendChild(turkeyClipPath);
-        svg.appendChild(defs);
-
-        // 0. Katman: Deniz Zemini
-        seasBgGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        seasBgGroup.setAttribute("id", "layer-seas-bg");
-        seasBgGroup.setAttribute("class", "seas-bg-layer");
-        seasBgGroup.style.display = "none";
-        svg.appendChild(seasBgGroup);
-
-        // 1. Katman: Komşu Ülkeler Silüeti
-        neighborsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        neighborsGroup.setAttribute("id", "layer-neighbors");
-        neighborsGroup.setAttribute("class", "neighbors-layer");
-        neighborsGroup.style.display = "none";
-        svg.appendChild(neighborsGroup);
-
-        // 2. Katman: Türkiye İlleri
-        pathGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        pathGroup.setAttribute("id", "layer-provinces");
-        svg.appendChild(pathGroup);
-
-        // 3. Katman: Dağ Sıraları
-        mountainsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        mountainsGroup.setAttribute("id", "layer-mountains");
-        mountainsGroup.setAttribute("class", "mountains-layer");
-        mountainsGroup.style.display = "none";
-        svg.appendChild(mountainsGroup);
-
-        // 4. Katman: Akarsu & Göller
-        hydrologyGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        hydrologyGroup.setAttribute("id", "layer-hydrology");
-        hydrologyGroup.setAttribute("class", "hydrology-layer");
-        hydrologyGroup.setAttribute("clip-path", "url(#turkey-clip)");
-        hydrologyGroup.style.display = "none";
-        svg.appendChild(hydrologyGroup);
-
-        // 5. Katman: Aktif Fay Hatları
-        faultsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        faultsGroup.setAttribute("id", "layer-faults");
-        faultsGroup.setAttribute("class", "faults-layer");
-        faultsGroup.setAttribute("clip-path", "url(#turkey-clip)");
-        faultsGroup.style.display = "none";
-        svg.appendChild(faultsGroup);
-
-        // 6. Katman: Koordinat Ağı
-        gridGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        gridGroup.setAttribute("id", "layer-grid");
-        gridGroup.setAttribute("class", "grid-layer");
-        gridGroup.style.display = "none";
-        svg.appendChild(gridGroup);
-
-        // 7. Katman: Deniz İsimleri
-        seaLabelsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        seaLabelsGroup.setAttribute("id", "layer-sea-labels");
-        seaLabelsGroup.style.display = "none";
-        svg.appendChild(seaLabelsGroup);
-
-        // 8. Katman: Tüm İl İsimleri
-        autoNamesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        autoNamesGroup.setAttribute("id", "layer-all-names");
-        autoNamesGroup.style.display = "none";
-        svg.appendChild(autoNamesGroup);
-
-        // 9. Katman: Seçili İl İsimleri
-        selectedNamesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        selectedNamesGroup.setAttribute("id", "layer-selected-names");
-        selectedNamesGroup.style.display = "none";
-        svg.appendChild(selectedNamesGroup);
-
-        // 10. Katman: Kullanıcı Metin ve Şekilleri
-        labelGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        labelGroup.setAttribute("id", "layer-annotations");
-        svg.appendChild(labelGroup);
-
-        data.features.forEach(feature => {
-          const name = feature.properties.name || feature.properties.NAME_1 || "İl";
-          const key = trKey(name);
-          const dStr = geoJsonToSvgPath(feature.geometry);
-
-          const clipPoly = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          clipPoly.setAttribute("d", dStr);
-          turkeyClipPath.appendChild(clipPoly);
-
-          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          path.setAttribute("d", dStr);
-          path.setAttribute("data-name", name);
-          path.setAttribute("data-key", key);
-
-          path.onclick = () => toggleProvince(key);
-          path.onmousemove = (e) => {
-            tooltip.style.display = "block";
-            tooltip.style.left = e.pageX + 10 + "px";
-            tooltip.style.top = e.pageY - 25 + "px";
-            tooltip.textContent = name;
-          };
-          path.onmouseleave = () => { tooltip.style.display = "none"; };
-
-          pathGroup.appendChild(path);
-
-          const center = getVisualCenter(key, feature.geometry);
-
-          const nameText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          nameText.setAttribute("class", "auto-province-name");
-          nameText.setAttribute("x", center.x);
-          nameText.setAttribute("y", center.y);
-          nameText.setAttribute("font-size", "10");
-          nameText.setAttribute("text-anchor", "middle");
-          nameText.setAttribute("dominant-baseline", "central");
-          nameText.setAttribute("fill", colorState.allNames);
-          nameText.textContent = name;
-          makeInteractive(nameText);
-          autoNamesGroup.appendChild(nameText);
-
-          const selNameText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          selNameText.setAttribute("class", "selected-province-name");
-          selNameText.setAttribute("x", center.x);
-          selNameText.setAttribute("y", center.y);
-          selNameText.setAttribute("font-size", "10");
-          selNameText.setAttribute("text-anchor", "middle");
-          selNameText.setAttribute("dominant-baseline", "central");
-          selNameText.setAttribute("fill", colorState.selectedNames);
-          selNameText.style.display = "none";
-          selNameText.textContent = name;
-          makeInteractive(selNameText);
-          selectedNamesGroup.appendChild(selNameText);
-
-          const btn = document.createElement("button");
-          btn.className = "province-row";
-          btn.innerHTML = `<span>${name}</span> <span class="province-color-indicator" style="background:${colorState.base}"></span>`;
-          btn.onclick = () => toggleProvince(key);
-          listContainer.appendChild(btn);
-
-          provinceMap.set(key, { name, path, button: btn, selectedNameText: selNameText });
-        });
-
-        container.appendChild(svg);
-
-        const bbox = pathGroup.getBBox();
-        const padLeft = 46, padRight = 28, padTop = 36, padBottom = 92;
-        initialViewBox = { 
-          x: bbox.x - padLeft, 
-          y: bbox.y - padTop, 
-          w: bbox.width + padLeft + padRight, 
-          h: bbox.height + padTop + padBottom 
-        };
-        currentViewBox = { ...initialViewBox };
-        applyViewBox();
-
-        document.getElementById("loading").classList.add("hidden");
-        updateStyles();
-      } catch (e) {
-        document.getElementById("loading").textContent = "Harita yüklenemedi. Lütfen bağlantınızı kontrol edin.";
-      }
     }
 
     function applyViewBox() {
@@ -1563,382 +917,238 @@
       }
     }
 
-    // Zoom Kontrolleri
-    document.getElementById("zoom-in").onclick = () => {
-      const factor = 0.8;
-      const nw = currentViewBox.w * factor;
-      const nh = currentViewBox.h * factor;
-      currentViewBox.x += (currentViewBox.w - nw) / 2;
-      currentViewBox.y += (currentViewBox.h - nh) / 2;
-      currentViewBox.w = nw;
-      currentViewBox.h = nh;
-      applyViewBox();
-    };
+    async function initMap() {
+      try {
+        const sources = [
+          "https://raw.githubusercontent.com/cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json",
+          "https://cdn.jsdelivr.net/gh/cihadturhan/tr-geojson@master/geo/tr-cities-utf8.json"
+        ];
 
-    document.getElementById("zoom-out").onclick = () => {
-      const factor = 1.25;
-      const nw = currentViewBox.w * factor;
-      const nh = currentViewBox.h * factor;
-      currentViewBox.x += (currentViewBox.w - nw) / 2;
-      currentViewBox.y += (currentViewBox.h - nh) / 2;
-      currentViewBox.w = nw;
-      currentViewBox.h = nh;
-      applyViewBox();
-    };
+        let data = null;
+        for (let src of sources) {
+          try {
+            const res = await fetch(src);
+            if (res.ok) { data = await res.json(); break; }
+          } catch (err) {}
+        }
+        if (!data) throw new Error("GeoJSON verisi alınamadı.");
 
-    document.getElementById("zoom-reset").onclick = () => {
-      currentViewBox = { ...initialViewBox };
-      applyViewBox();
-    };
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svgElement = svg;
 
-    // Toggle Switch Olayları
-    toggleBoundarySwitch.onchange = () => {
-      showBoundaries = toggleBoundarySwitch.checked;
-      updateStyles();
-    };
+        const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+        turkeyClipPath = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+        turkeyClipPath.setAttribute("id", "turkey-land-clip");
+        defs.appendChild(turkeyClipPath);
+        svg.appendChild(defs);
 
+        seasBgGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        seasBgGroup.setAttribute("class", "seas-bg-layer");
+        seasBgGroup.style.display = "none";
+        svg.appendChild(seasBgGroup);
+
+        neighborsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        neighborsGroup.setAttribute("class", "neighbors-layer");
+        neighborsGroup.style.display = "none";
+        svg.appendChild(neighborsGroup);
+
+        pathGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        pathGroup.setAttribute("id", "layer-provinces");
+        svg.appendChild(pathGroup);
+
+        regionsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        regionsGroup.setAttribute("class", "regions-layer");
+        regionsGroup.style.display = "none";
+        svg.appendChild(regionsGroup);
+
+        mountainsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        mountainsGroup.setAttribute("class", "mountains-layer");
+        mountainsGroup.style.display = "none";
+        svg.appendChild(mountainsGroup);
+
+        hydrologyGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        hydrologyGroup.setAttribute("class", "hydrology-layer");
+        hydrologyGroup.setAttribute("clip-path", "url(#turkey-land-clip)");
+        hydrologyGroup.style.display = "none";
+        svg.appendChild(hydrologyGroup);
+
+        faultsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        faultsGroup.setAttribute("class", "faults-layer");
+        faultsGroup.style.display = "none";
+        svg.appendChild(faultsGroup);
+
+        gridGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        gridGroup.setAttribute("class", "grid-layer");
+        gridGroup.style.display = "none";
+        svg.appendChild(gridGroup);
+
+        seaLabelsGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        seaLabelsGroup.setAttribute("id", "layer-sea-labels");
+        seaLabelsGroup.style.display = "none";
+        svg.appendChild(seaLabelsGroup);
+
+        allNamesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        allNamesGroup.style.display = "none";
+        svg.appendChild(allNamesGroup);
+
+        selectedNamesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        selectedNamesGroup.style.display = "none";
+        svg.appendChild(selectedNamesGroup);
+
+        labelGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        svg.appendChild(labelGroup);
+
+        const features = data.features.sort((a, b) => {
+          const nameA = a.properties.name || a.properties.NAME_1 || a.properties.il || "";
+          const nameB = b.properties.name || b.properties.NAME_1 || b.properties.il || "";
+          return nameA.localeCompare(nameB, "tr-TR");
+        });
+
+        buildRegionsLayer(features);
+
+        features.forEach(feature => {
+          const name = feature.properties.name || feature.properties.NAME_1 || feature.properties.il || "İl";
+          const key = MapTools.trKey(name);
+          const dStr = geoJsonToSvgPath(feature.geometry);
+
+          const clipPoly = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          clipPoly.setAttribute("d", dStr);
+          turkeyClipPath.appendChild(clipPoly);
+
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", dStr);
+          path.onclick = (e) => { e.stopPropagation(); toggleProvince(key); };
+          path.onmousemove = (e) => {
+            tooltip.style.display = "block";
+            tooltip.style.left = e.pageX + 10 + "px";
+            tooltip.style.top = e.pageY - 25 + "px";
+            tooltip.textContent = name;
+          };
+          path.onmouseleave = () => { tooltip.style.display = "none"; };
+          pathGroup.appendChild(path);
+
+          const center = getVisualCenter(key, feature.geometry);
+
+          const allNameText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          allNameText.setAttribute("class", "auto-province-name draggable-label");
+          allNameText.setAttribute("x", center.x);
+          allNameText.setAttribute("y", center.y);
+          allNameText.setAttribute("font-size", "8");
+          allNameText.setAttribute("text-anchor", "middle");
+          allNameText.setAttribute("dominant-baseline", "central");
+          allNameText.setAttribute("fill", colorState.allNames);
+          allNameText.textContent = name;
+          MapTools.makeInteractive(allNameText, () => svgElement, () => currentViewBox);
+          allNamesGroup.appendChild(allNameText);
+
+          const selNameText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          selNameText.setAttribute("class", "selected-province-name draggable-label");
+          selNameText.setAttribute("x", center.x);
+          selNameText.setAttribute("y", center.y);
+          selNameText.setAttribute("font-size", "10");
+          selNameText.setAttribute("text-anchor", "middle");
+          selNameText.setAttribute("dominant-baseline", "central");
+          selNameText.setAttribute("fill", colorState.selectedNames);
+          selNameText.style.display = "none";
+          selNameText.textContent = name;
+          MapTools.makeInteractive(selNameText, () => svgElement, () => currentViewBox);
+          selectedNamesGroup.appendChild(selNameText);
+
+          const btn = document.createElement("button");
+          btn.className = "entity-row";
+          btn.innerHTML = `<span>${name}</span> <span class="entity-color-indicator" style="background:${colorState.base}"></span>`;
+          btn.onclick = () => toggleProvince(key);
+          listContainer.appendChild(btn);
+
+          provinceMap.set(key, { name, path, button: btn, allNameText, selectedNameText: selNameText });
+        });
+
+        container.appendChild(svg);
+        applyViewBox();
+        document.getElementById("loading").classList.add("hidden");
+        updateStyles();
+      } catch (e) {
+        document.getElementById("loading").textContent = "Harita yüklenemedi. Lütfen bağlantınızı kontrol edin.";
+      }
+    }
+
+    // Ortak Modülleri Bağla
+    MapColorPicker.init({ state: colorState, titles: colorTitles, onChange: updateStyles });
+    MapTools.initGitHubVersion("v1.5 • Güncel Sürüm");
+    MapTools.bindZoomControls(() => svgElement, () => currentViewBox, () => initialViewBox, applyViewBox);
+    MapTools.bindAnnotations({
+      colorState,
+      getSvg: () => svgElement,
+      getLabelGroup: () => labelGroup,
+      getCurrentVB: () => currentViewBox,
+      getSpawnPoint: () => ({
+        x: initialViewBox.x + initialViewBox.w * 0.50,
+        y: initialViewBox.y + initialViewBox.h * 0.94
+      })
+    });
+    MapTools.bindExports({
+      filePrefix: "turkiye-haritasi",
+      getSvg: () => svgElement,
+      getExportViewBox: () => ({
+        x: 0 - (showGrid ? 45 : 10),
+        y: 0 - (showGrid ? 22 : 10),
+        w: 1000 + (showGrid ? 45 : 10) + 10,
+        h: 420 + (showGrid ? 22 : 10) + 10
+      })
+    });
+
+    // Switch Olayları
+    toggleBoundarySwitch.onchange = () => { showBoundaries = toggleBoundarySwitch.checked; updateStyles(); };
+    toggleRegionsSwitch.onchange = () => {
+      showRegions = toggleRegionsSwitch.checked;
+      regionsGroup.style.display = showRegions ? "block" : "none";
+    };
     toggleHydrologySwitch.onchange = async () => {
       showHydrology = toggleHydrologySwitch.checked;
       if (showHydrology && !hydrologyLoaded) await loadHydrologyData();
       hydrologyGroup.style.display = showHydrology ? "block" : "none";
     };
-
-    toggleFaultsSwitch.onchange = async () => {
+    toggleFaultsSwitch.onchange = () => {
       showFaults = toggleFaultsSwitch.checked;
-      if (showFaults && !faultsLoaded) await loadFaultsData();
+      if (showFaults && !faultsLoaded) loadFaultsData();
       faultsGroup.style.display = showFaults ? "block" : "none";
     };
-
     toggleMountainsSwitch.onchange = () => {
       showMountains = toggleMountainsSwitch.checked;
       if (showMountains && !mountainsLoaded) loadMountainsData();
       mountainsGroup.style.display = showMountains ? "block" : "none";
     };
-
     toggleNeighborsSwitch.onchange = async () => {
       showNeighbors = toggleNeighborsSwitch.checked;
       if (showNeighbors && !neighborsLoaded) await loadNeighborsData();
       neighborsGroup.style.display = showNeighbors ? "block" : "none";
     };
-
     toggleSeasSwitch.onchange = () => {
       showSeas = toggleSeasSwitch.checked;
       if (showSeas && !seasBuilt) buildSeasLayer();
       seasBgGroup.style.display = showSeas ? "block" : "none";
       seaLabelsGroup.style.display = showSeas ? "block" : "none";
     };
-
     toggleGridSwitch.onchange = () => {
       showGrid = toggleGridSwitch.checked;
       if (showGrid && !gridBuilt) buildCoordinateGrid();
       gridGroup.style.display = showGrid ? "block" : "none";
     };
-
-    toggleNamesSwitch.onchange = () => {
-      showProvinceNames = toggleNamesSwitch.checked;
-      autoNamesGroup.style.display = showProvinceNames ? "block" : "none";
+    toggleAllNamesSwitch.onchange = () => {
+      showAllNames = toggleAllNamesSwitch.checked;
+      allNamesGroup.style.display = showAllNames ? "block" : "none";
     };
-
     toggleSelectedNamesSwitch.onchange = () => {
       showSelectedNames = toggleSelectedNamesSwitch.checked;
       selectedNamesGroup.style.display = showSelectedNames ? "block" : "none";
       updateStyles();
     };
 
-    // SÜRÜKLEME SİSTEMİ
-    function makeInteractive(element) {
-      const isNonDeletable = element.classList.contains("auto-province-name") || 
-                             element.classList.contains("selected-province-name") ||
-                             element.classList.contains("sea-label");
-      if (!isNonDeletable) {
-        element.ondblclick = (e) => {
-          e.stopPropagation();
-          element.remove();
-        };
-      }
-
-      let isDragging = false;
-      let startMouseX, startMouseY, startX, startY;
-
-      element.onmousedown = (e) => {
-        e.stopPropagation();
-        isDragging = true;
-        
-        startMouseX = e.clientX;
-        startMouseY = e.clientY;
-
-        const isText = element.tagName === "text";
-        const isTransformEl = element.tagName === "polygon" || element.tagName === "path" || element.tagName === "g";
-
-        if (isTransformEl) {
-          const match = (element.getAttribute("transform") || "").match(/translate\(\s*([-\d.]+)[,\s]+([-\d.]+)\s*\)/);
-          startX = match ? parseFloat(match[1]) : 0;
-          startY = match ? parseFloat(match[2]) : 0;
-        } else {
-          startX = parseFloat(element.getAttribute(isText ? "x" : "cx") || element.getAttribute("x") || 0);
-          startY = parseFloat(element.getAttribute(isText ? "y" : "cy") || element.getAttribute("y") || 0);
-        }
-
-        document.onmousemove = (moveEv) => {
-          if (!isDragging) return;
-          
-          const rect = svgElement.getBoundingClientRect();
-          const scaleX = currentViewBox.w / rect.width;
-          const scaleY = currentViewBox.h / rect.height;
-
-          const dx = (moveEv.clientX - startMouseX) * scaleX;
-          const dy = (moveEv.clientY - startMouseY) * scaleY;
-
-          if (isText || element.tagName === "rect") {
-            element.setAttribute("x", startX + dx);
-            element.setAttribute("y", startY + dy);
-          } else if (isTransformEl) {
-            element.setAttribute("transform", `translate(${(startX + dx).toFixed(2)}, ${(startY + dy).toFixed(2)})`);
-          } else {
-            element.setAttribute("cx", startX + dx);
-            element.setAttribute("cy", startY + dy);
-          }
-        };
-
-        document.onmouseup = () => {
-          isDragging = false;
-          document.onmousemove = null;
-          document.onmouseup = null;
-        };
-      };
-    }
-
-    function createSvgLabel(text) {
-      if (!text.trim() || !labelGroup) return;
-
-      const size = labelSizeInput.value || 14;
-      const color = colorState.label;
-
-      const textNode = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      textNode.setAttribute("class", "svg-interactive");
-      
-      const centerX = initialViewBox.x + initialViewBox.w * 0.485;
-      const centerY = initialViewBox.y + initialViewBox.h * 0.90;
-
-      textNode.setAttribute("x", centerX);
-      textNode.setAttribute("y", centerY);
-      textNode.setAttribute("font-size", size);
-      textNode.setAttribute("font-weight", "bold");
-      textNode.setAttribute("font-family", "Helvetica");
-      textNode.setAttribute("fill", color);
-      textNode.setAttribute("text-anchor", "middle");
-      textNode.setAttribute("dominant-baseline", "central");
-      textNode.textContent = text;
-
-      makeInteractive(textNode);
-      labelGroup.appendChild(textNode);
-    }
-
-    function createSvgShape(type) {
-      if (!labelGroup) return;
-
-      const size = parseFloat(shapeSizeInput.value) || 14;
-      const fillCol = colorState.shape;
-      const strokeCol = fillCol === "none" ? "#173047" : "none";
-      const strokeW = fillCol === "none" ? "1.5" : "0";
-      const cx = initialViewBox.x + initialViewBox.w * 0.485;
-      const cy = initialViewBox.y + initialViewBox.h * 0.90;
-
-      let shapeNode = null;
-
-      if (type === "dot") {
-        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        shapeNode.setAttribute("cx", cx);
-        shapeNode.setAttribute("cy", cy);
-        shapeNode.setAttribute("r", size / 2);
-      } else if (type === "ellipse") {
-        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-        shapeNode.setAttribute("cx", cx);
-        shapeNode.setAttribute("cy", cy);
-        shapeNode.setAttribute("rx", size);
-        shapeNode.setAttribute("ry", size / 2);
-      } else if (type === "square") {
-        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        shapeNode.setAttribute("x", cx - size / 2);
-        shapeNode.setAttribute("y", cy - size / 2);
-        shapeNode.setAttribute("width", size);
-        shapeNode.setAttribute("height", size);
-        shapeNode.setAttribute("rx", "2");
-      } else if (type === "triangle") {
-        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-        const r = size / 1.2;
-        const p1 = `${cx},${cy - r}`;
-        const p2 = `${cx - r * 0.866},${cy + r * 0.5}`;
-        const p3 = `${cx + r * 0.866},${cy + r * 0.5}`;
-        shapeNode.setAttribute("points", `${p1} ${p2} ${p3}`);
-      } else if (type === "pentagon") {
-        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-        let pts = [];
-        const r = size / 1.2;
-        for (let i = 0; i < 5; i++) {
-          const a = (i * 72 - 90) * Math.PI / 180;
-          pts.push(`${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`);
-        }
-        shapeNode.setAttribute("points", pts.join(" "));
-      } else if (type === "star") {
-        shapeNode = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-        let pts = [];
-        const outerR = size / 1.1;
-        const innerR = outerR * 0.4;
-        for (let i = 0; i < 10; i++) {
-          const r = i % 2 === 0 ? outerR : innerR;
-          const a = (i * 36 - 90) * Math.PI / 180;
-          pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
-        }
-        shapeNode.setAttribute("points", pts.join(" "));
-      }
-
-      if (shapeNode) {
-        shapeNode.setAttribute("fill", fillCol);
-        if (strokeCol !== "none") {
-          shapeNode.setAttribute("stroke", strokeCol);
-          shapeNode.setAttribute("stroke-width", strokeW);
-        }
-        shapeNode.setAttribute("class", "svg-interactive");
-        makeInteractive(shapeNode);
-        labelGroup.appendChild(shapeNode);
-      }
-    }
-
-    document.getElementById("add-label-btn").onclick = () => {
-      const input = document.getElementById("label-input");
-      createSvgLabel(input.value);
-      input.value = "";
-    };
-
-    document.querySelectorAll(".quick-roman").forEach(btn => {
-      btn.onclick = () => createSvgLabel(btn.textContent);
-    });
-
-    document.getElementById("add-dot-btn").onclick = () => createSvgShape("dot");
-    document.getElementById("add-triangle-btn").onclick = () => createSvgShape("triangle");
-    document.getElementById("add-square-btn").onclick = () => createSvgShape("square");
-    document.getElementById("add-pentagon-btn").onclick = () => createSvgShape("pentagon");
-    document.getElementById("add-ellipse-btn").onclick = () => createSvgShape("ellipse");
-    document.getElementById("add-star-btn").onclick = () => createSvgShape("star");
-
-    // Dinamik Çıktı Çerçevesi Hesaplayıcı
-    function getExportViewBox() {
-      const bbox = pathGroup.getBBox();
-      const padLeft = (showGrid || showSeas) ? 46 : 12;
-      const padRight = (showGrid || showSeas) ? 28 : 12;
-      const padTop = (showGrid || showSeas) ? 36 : 12;
-      const padBottom = showNeighbors ? 92 : ((showGrid || showSeas) ? 34 : 12);
-
-      return {
-        x: bbox.x - padLeft,
-        y: bbox.y - padTop,
-        w: bbox.width + padLeft + padRight,
-        h: bbox.height + padTop + padBottom
-      };
-    }
-
-    // VEKTÖR (SVG) İNDİRME FONKSİYONU
-    document.getElementById("download-svg").onclick = () => {
-      if (!svgElement) return;
-
-      const cloneSvg = svgElement.cloneNode(true);
-
-      cloneSvg.querySelectorAll("g, text").forEach(el => {
-        if (el.style && el.style.display === "none") el.remove();
-      });
-
-      cloneSvg.querySelectorAll("text").forEach(t => {
-        t.setAttribute("font-family", "Helvetica");
-        t.setAttribute("font-weight", "bold");
-      });
-
-      const vb = getExportViewBox();
-      cloneSvg.setAttribute("width", vb.w);
-      cloneSvg.setAttribute("height", vb.h);
-      cloneSvg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-
-      const svgString = new XMLSerializer().serializeToString(cloneSvg);
-      const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(svgBlob);
-
-      const link = document.createElement("a");
-      link.download = `turkiye-haritasi-vektor.svg`;
-      link.href = url;
-      link.click();
-      
-      URL.revokeObjectURL(url);
-    };
-
-    // RASTER (PNG/JPEG) İNDİRME FONKSİYONU (Sabit 20 cm - 600 DPI)
-    async function exportImage(format) {
-      if (!svgElement) return;
-
-      const widthCm = 20;
-      const dpi = 600;
-      const targetWidth = Math.round((widthCm * dpi) / 2.54);
-
-      const cloneSvg = svgElement.cloneNode(true);
-
-      const styleNode = document.createElementNS("http://www.w3.org/2000/svg", "style");
-      styleNode.textContent = `
-        text { 
-          font-family: Helvetica, Arial, sans-serif !important; 
-          font-weight: bold !important;
-        }
-      `;
-      cloneSvg.insertBefore(styleNode, cloneSvg.firstChild);
-      
-      const vb = getExportViewBox();
-      const aspectRatio = vb.h / vb.w;
-      const targetHeight = Math.round(targetWidth * aspectRatio);
-
-      cloneSvg.setAttribute("width", targetWidth);
-      cloneSvg.setAttribute("height", targetHeight);
-      cloneSvg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-
-      const svgString = new XMLSerializer().serializeToString(cloneSvg);
-      const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(svgBlob);
-
-      const img = new Image();
-      img.onload = () => {
-        const finalCanvas = document.createElement("canvas");
-        finalCanvas.width = targetWidth;
-        finalCanvas.height = targetHeight;
-        const fCtx = finalCanvas.getContext("2d");
-
-        fCtx.imageSmoothingEnabled = true;
-        fCtx.imageSmoothingQuality = "high";
-
-        if (format === "jpeg") {
-          fCtx.fillStyle = "#ffffff";
-          fCtx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
-        }
-
-        fCtx.drawImage(img, 0, 0, targetWidth, targetHeight);
-        URL.revokeObjectURL(url);
-
-        const link = document.createElement("a");
-        link.download = `turkiye-haritasi-yuksek-cozunurluk.${format}`;
-        link.href = finalCanvas.toDataURL(`image/${format}`, format === "jpeg" ? 0.98 : undefined);
-        link.click();
-      };
-
-      img.src = url;
-    }
-
-    nameSizeInput.oninput = updateStyles;
+    allNameSizeInput.oninput = updateStyles;
     selNameSizeInput.oninput = updateStyles;
-
-    document.getElementById("download-png").onclick = () => exportImage("png");
-    document.getElementById("download-jpeg").onclick = () => exportImage("jpeg");
-
     document.getElementById("search-input").oninput = (e) => {
-      const q = trKey(e.target.value);
-      provinceMap.forEach((entry, key) => {
-        entry.button.style.display = key.includes(q) ? "flex" : "none";
-      });
+      const q = MapTools.trKey(e.target.value);
+      provinceMap.forEach((entry, key) => { entry.button.style.display = key.includes(q) ? "flex" : "none"; });
     };
 
     initMap();
