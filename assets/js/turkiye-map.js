@@ -82,8 +82,8 @@ let allNamesGroup = null;
 let selectedNamesGroup = null;
 let labelGroup = null;
 
-// 26°D - 45°D ve 36°K - 42°K uç sınırlarını kapsayan görünüm alanı
-let initialViewBox = { x: -55, y: -32, w: 1090, h: 485 };
+// Kıbrıs'ı (34.4°K) ve uç koordinat etiketlerini kapsayan görünüm alanı
+let initialViewBox = { x: -55, y: -32, w: 1090, h: 540 };
 let currentViewBox = { ...initialViewBox };
 
 const PROVINCE_OFFSETS = {
@@ -116,9 +116,9 @@ const PROVINCE_OFFSETS = {
   "mardin": { dx: 0, dy: -2 }
 };
 
-// 26°D -> x=0, 45°D -> x=1000 | 42°K -> y=0, 36°K -> y=420 (Tam Türkiye Matematik Konum Uçları)
-const lonToX = lon => (lon - 26.0) * (1000 / 19.0);
-const latToY = lat => (42.0 - lat) * (420 / 6.0);
+// Türkiye GeoJSON gerçek uç noktalarına kalibre edilmiş dönüşüm (26°D->0, 45°D->1000 | 42°K->0, 36°K->420)
+const lonToX = lon => (lon - 25.66) * (1000 / 19.16);
+const latToY = lat => (42.10 - lat) * (420 / 6.29);
 
 function calcRingArea(ring) {
   let area = 0;
@@ -309,15 +309,25 @@ async function loadNeighborsData() {
     const res = await fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson");
     if (!res.ok) return;
     const data = await res.json();
-    const targetNeighbors = ["Greece", "Bulgaria", "Georgia", "Armenia", "Azerbaijan", "Iran", "Iraq", "Syria", "Cyprus", "Northern Cyprus"];
-    data.features.filter(f => targetNeighbors.includes(f.properties.ADMIN || f.properties.name)).forEach(f => {
-      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", geoJsonToSvgPath(f.geometry));
-      p.setAttribute("fill", colorState.neighbor);
-      p.setAttribute("stroke", "#94a3b8");
-      p.setAttribute("stroke-width", "0.6");
-      p.setAttribute("class", "neighbor-country");
-      neighborsGroup.appendChild(p);
+    const targetNeighbors = [
+      "Greece", "Bulgaria", "Georgia", "Armenia", "Azerbaijan",
+      "Iran", "Iraq", "Syria", "Cyprus", "Northern Cyprus",
+      "Republic of Cyprus", "Turkish Republic of Northern Cyprus"
+    ];
+
+    data.features.forEach(f => {
+      if (!f.geometry) return;
+      const adminName = f.properties.ADMIN || f.properties.name || "";
+      const isCyprusCoords = adminName.toLowerCase().includes("cyprus");
+      if (targetNeighbors.includes(adminName) || isCyprusCoords) {
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", geoJsonToSvgPath(f.geometry));
+        p.setAttribute("fill", colorState.neighbor);
+        p.setAttribute("stroke", "#94a3b8");
+        p.setAttribute("stroke-width", "0.6");
+        p.setAttribute("class", "neighbor-country");
+        neighborsGroup.appendChild(p);
+      }
     });
     updateStyles();
   } catch (err) {
@@ -329,21 +339,21 @@ function buildSeasLayer() {
   if (seasBuilt || !seasBgGroup || !seaLabelsGroup) return;
   seasBuilt = true;
 
-  // Tüm dışa aktarma çerçevesini kaplayan deniz arka planı
+  // Tüm çerçeveyi ve Kıbrıs çevresini kaplayan deniz zemini
   const seaRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-  seaRect.setAttribute("x", -70);
-  seaRect.setAttribute("y", -45);
-  seaRect.setAttribute("width", 1130);
-  seaRect.setAttribute("height", 515);
+  seaRect.setAttribute("x", -80);
+  seaRect.setAttribute("y", -50);
+  seaRect.setAttribute("width", 1160);
+  seaRect.setAttribute("height", 580);
   seaRect.setAttribute("fill", colorState.sea);
   seaRect.setAttribute("class", "sea-bg-rect");
   seasBgGroup.appendChild(seaRect);
 
-  // Sadece deniz isimleri (boğazlar kaldırıldı ve açık deniz ortalarına hizalandı)
+  // Sadece deniz isimleri (boğaz isimleri tamamen kaldırıldı)
   const seaLabels = [
     { name: "KARADENİZ", lon: 34.8, lat: 41.65, size: "13" },
-    { name: "EGE DENİZİ", lon: 25.45, lat: 38.55, size: "11" },
-    { name: "AKDENİZ", lon: 31.8, lat: 36.15, size: "13" },
+    { name: "EGE DENİZİ", lon: 25.15, lat: 38.55, size: "11" },
+    { name: "AKDENİZ", lon: 31.2, lat: 35.85, size: "13" },
     { name: "Marmara Denizi", lon: 28.15, lat: 40.72, size: "7.5" }
   ];
 
@@ -372,20 +382,24 @@ function buildCoordinateGrid() {
   const lons = [26, 30, 33, 36, 39, 42, 45];
   const lats = [36, 38, 40, 42];
 
+  // Tam sınır meridyenleri (26°D ve 45°D) ve paralelleri (36°K ve 42°K)
+  const xMin = lonToX(26), xMax = lonToX(45);
+  const yMin = latToY(42), yMax = latToY(36);
+
   lons.forEach(lon => {
     const x = lonToX(lon);
     const isBorder = lon === 26 || lon === 45;
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", x); line.setAttribute("y1", 0);
-    line.setAttribute("x2", x); line.setAttribute("y2", 420);
+    line.setAttribute("x1", x); line.setAttribute("y1", yMin);
+    line.setAttribute("x2", x); line.setAttribute("y2", yMax);
     line.setAttribute("stroke", colorState.grid);
-    line.setAttribute("stroke-width", isBorder ? "1.0" : "0.75");
+    line.setAttribute("stroke-width", isBorder ? "1.1" : "0.75");
     if (!isBorder) line.setAttribute("stroke-dasharray", "3 3");
     line.setAttribute("class", "coord-line");
     gridGroup.appendChild(line);
 
     const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    label.setAttribute("x", x); label.setAttribute("y", -7);
+    label.setAttribute("x", x); label.setAttribute("y", yMin - 7);
     label.setAttribute("font-size", "9");
     label.setAttribute("font-family", "Helvetica");
     label.setAttribute("font-weight", "bold");
@@ -400,16 +414,16 @@ function buildCoordinateGrid() {
     const y = latToY(lat);
     const isBorder = lat === 36 || lat === 42;
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", 0); line.setAttribute("y1", y);
-    line.setAttribute("x2", 1000); line.setAttribute("y2", y);
+    line.setAttribute("x1", xMin); line.setAttribute("y1", y);
+    line.setAttribute("x2", xMax); line.setAttribute("y2", y);
     line.setAttribute("stroke", colorState.grid);
-    line.setAttribute("stroke-width", isBorder ? "1.0" : "0.75");
+    line.setAttribute("stroke-width", isBorder ? "1.1" : "0.75");
     if (!isBorder) line.setAttribute("stroke-dasharray", "3 3");
     line.setAttribute("class", "coord-line");
     gridGroup.appendChild(line);
 
     const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    label.setAttribute("x", -7); label.setAttribute("y", y + 3);
+    label.setAttribute("x", xMin - 7); label.setAttribute("y", y + 3);
     label.setAttribute("font-size", "9");
     label.setAttribute("font-family", "Helvetica");
     label.setAttribute("font-weight", "bold");
@@ -663,10 +677,10 @@ MapTools.bindExports({
   filePrefix: "turkiye-haritasi",
   getSvg: () => svgElement,
   getExportViewBox: () => ({
-    x: showGrid ? -55 : -35,
+    x: showGrid ? -55 : -45,
     y: showGrid ? -32 : -15,
-    w: showGrid ? 1090 : 1055,
-    h: showGrid ? 485 : 455
+    w: showGrid ? 1090 : 1065,
+    h: showGrid ? 540 : (showNeighbors ? 515 : 460)
   })
 });
 
