@@ -2,7 +2,8 @@
 
 Ders sunumları, çalışma yaprakları, sınav soruları ve dizgi süreçleri için özelleştirilebilir, vektörel ve yüksek çözünürlüklü coğrafya materyalleri üreten açık kaynaklı web uygulamasıdır.
 
-🌐 **Canlı Site & Ana Sayfa:** [behiyegokbozkurt.github.io/cografyacinincantasi](https://behiyegokbozkurt.github.io/cografyacinincantasi/)
+🌐 **Canlı Site & Ana Sayfa:** [https://cografyacinincantasi.github.io/]
+(https://cografyacinincantasi.github.io/)
 
 ---
 
