@@ -26,6 +26,4 @@ Ders sunumları, çalışma yaprakları, sınav soruları ve dizgi süreçleri i
   * **SVG (Vektör):** Adobe Illustrator ve InDesign gibi programlarda katmanlı düzenleme için temiz vektör çıktısı.
   * **PNG / JPEG:** Sınav kağıtları ve sunumlar için 20 cm genişlikte 600 DPI yüksek çözünürlüklü görsel çıktısı.
 
----
 
-        └── map-tools.js         # Zoom, sürükleme, şekil/metin ekleme, 600 DPI/SVG indirme ve sürüm rozeti
