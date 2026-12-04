@@ -83,7 +83,7 @@ let selectedNamesGroup = null;
 let labelGroup = null;
 
 // Tüm çevreyi, deniz yazılarını ve Kıbrıs'ı rahatça alan çerçeve
-let initialViewBox = { x: -45, y: -42, w: 1080, h: 555 };
+let initialViewBox = { x: -45, y: -38, w: 1080, h: 495 };
 let currentViewBox = { ...initialViewBox };
 
 const PROVINCE_OFFSETS = {
@@ -326,7 +326,7 @@ async function loadNeighborsData() {
         p.setAttribute("d", geoJsonToSvgPath(f.geometry));
         p.setAttribute("fill", colorState.neighbor);
         // Kıbrıs'ın ortasından sınır çizgisi geçmemesi için kendi rengiyle birleştir
-        p.setAttribute("stroke", isCyprus ? colorState.neighbor : "#94a3b8");
+        p.setAttribute("stroke", isCyprus ? colorState.neighbor : "#fef3c7");
         p.setAttribute("stroke-width", isCyprus ? "0.4" : "0.6");
         p.setAttribute("data-is-cyprus", isCyprus ? "true" : "false");
         p.setAttribute("class", "neighbor-country");
@@ -343,11 +343,11 @@ function buildSeasLayer() {
   if (seasBuilt || !seasBgGroup || !seaLabelsGroup) return;
   seasBuilt = true;
 
-  const seaRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-  seaRect.setAttribute("x", -80);
-  seaRect.setAttribute("y", -60);
-  seaRect.setAttribute("width", 1160);
-  seaRect.setAttribute("height", 600);
+const seaRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  seaRect.setAttribute("x", -150);
+  seaRect.setAttribute("y", -80);
+  seaRect.setAttribute("width", 1300);
+  seaRect.setAttribute("height", 620);
   seaRect.setAttribute("fill", colorState.sea);
   seaRect.setAttribute("class", "sea-bg-rect");
   seasBgGroup.appendChild(seaRect);
@@ -355,7 +355,7 @@ function buildSeasLayer() {
   const seaLabels = [
     { name: "KARADENİZ", lon: 34.8, lat: 42.38, size: "13", rotate: 0 },
     { name: "EGE DENİZİ", lon: 25.82, lat: 38.65, size: "12", rotate: -90 },
-    { name: "AKDENİZ", lon: 31.2, lat: 35.65, size: "13", rotate: 0 },
+    { name: "AKDENİZ", lon: 31.4, lat: 35.65, size: "13", rotate: 0 },
     { name: "Marmara Denizi", lon: 28.15, lat: 40.72, size: "7.5", rotate: 0 }
   ];
 
@@ -701,11 +701,11 @@ MapTools.bindAnnotations({
 MapTools.bindExports({
   filePrefix: "turkiye-haritasi",
   getSvg: () => svgElement,
-  getExportViewBox: () => ({
+getExportViewBox: () => ({
     x: showGrid ? -45 : -35,
-    y: showGrid ? -42 : -25,
+    y: showGrid ? -38 : -25,
     w: showGrid ? 1080 : 1055,
-    h: showGrid ? 555 : (showNeighbors ? 530 : 475)
+    h: showGrid ? 495 : 475
   })
 });
 
