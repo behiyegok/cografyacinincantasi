@@ -83,7 +83,7 @@ let selectedNamesGroup = null;
 let labelGroup = null;
 
 // Tüm çevreyi, deniz yazılarını ve Kıbrıs'ı rahatça alan çerçeve
-let initialViewBox = { x: -45, y: -38, w: 1080, h: 495 };
+let initialViewBox = { x: -45, y: -38, w: 1080, h: 535 };
 let currentViewBox = { ...initialViewBox };
 
 const PROVINCE_OFFSETS = {
@@ -493,11 +493,17 @@ function updateStyles() {
   }
   if (faultsGroup) faultsGroup.querySelectorAll(".fault-line").forEach(el => el.setAttribute("stroke", colorState.fault));
   if (mountainsGroup) mountainsGroup.querySelectorAll(".mountain-peak").forEach(el => el.setAttribute("fill", colorState.mountain));
-  if (neighborsGroup) {
+if (neighborsGroup) {
+    const nCol = colorState.neighbor;
     neighborsGroup.querySelectorAll(".neighbor-country").forEach(el => {
-      el.setAttribute("fill", colorState.neighbor);
+      el.setAttribute("fill", nCol);
+      el.style.fill = nCol === "none" ? "transparent" : nCol;
       if (el.getAttribute("data-is-cyprus") === "true") {
-        el.setAttribute("stroke", colorState.neighbor);
+        el.setAttribute("stroke", nCol === "none" ? "#94a3b8" : nCol);
+        el.style.stroke = nCol === "none" ? "#94a3b8" : nCol;
+      } else {
+        el.setAttribute("stroke", "#94a3b8");
+        el.style.stroke = "#94a3b8";
       }
     });
   }
@@ -705,7 +711,7 @@ getExportViewBox: () => ({
     x: showGrid ? -45 : -35,
     y: showGrid ? -38 : -25,
     w: showGrid ? 1080 : 1055,
-    h: showGrid ? 495 : 475
+    h: showGrid ? 535 : (showNeighbors ? 515 : 470)
   })
 });
 
