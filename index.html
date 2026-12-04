@@ -5,202 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Coğrafyacının Çantası — Etkileşimli Harita ve Materyal Atölyesi</title>
   <link rel="stylesheet" href="assets/css/map-base.css">
-
-  <style>
-    .hero-logo-box {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .hero-logo {
-      width: 160px !important;
-      max-width: 160px !important;
-      height: auto !important;
-      display: block;
-      object-fit: contain;
-    }
-    .footer-logo {
-      height: 36px !important;
-      max-height: 36px !important;
-      width: auto !important;
-      display: block;
-      object-fit: contain;
-    }
-
-    .hero {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 32px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 32px;
-      box-shadow: 0 2px 6px rgba(23, 48, 71, 0.04);
-    }
-    .hero-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-width: 760px;
-    }
-    .hero-tag {
-      display: inline-block;
-      width: fit-content;
-      background: #fde8e8;
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-    .hero h1 {
-      margin: 0;
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--ink);
-      line-height: 1.25;
-    }
-    @media (min-width: 768px) { .hero h1 { font-size: 2.15rem; } }
-    .hero p {
-      margin: 0;
-      font-size: 0.95rem;
-      color: #475569;
-      line-height: 1.6;
-    }
-
-    .section-heading {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin: 8px 0 0 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tools-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    @media (min-width: 768px) { .tools-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1100px) { .tools-grid { grid-template-columns: repeat(3, 1fr); } }
-
-    .tool-card {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .tool-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 20px -5px rgba(23, 48, 71, 0.1);
-      border-color: #cbd5e1;
-    }
-    .tool-card.is-upcoming {
-      background: #fafaf9;
-      border-style: dashed;
-      opacity: 0.85;
-    }
-    .tool-card.is-upcoming:hover {
-      transform: none;
-      box-shadow: none;
-    }
-
-    .tool-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .tool-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.35rem;
-      flex-shrink: 0;
-    }
-    .status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .status-live { background: #dcfce7; color: #15803d; }
-    .status-soon { background: #f1f5f9; color: #64748b; }
-
-    .tool-title {
-      margin: 12px 0 6px 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .tool-desc {
-      margin: 0;
-      font-size: 0.85rem;
-      color: #4b5563;
-      line-height: 1.55;
-    }
-    .tool-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .tool-tag {
-      font-size: 11px;
-      font-weight: 600;
-      color: #475569;
-      background: #f1f5f9;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .tool-action {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-size: 0.875rem;
-      font-weight: 700;
-      text-decoration: none;
-      transition: opacity 0.15s ease;
-    }
-    .tool-action-primary { background: var(--ink); color: #ffffff; }
-    .tool-action-primary:hover { opacity: 0.92; }
-    .tool-action-disabled { background: #e2e8f0; color: #64748b; pointer-events: none; }
-
-    .features-bar {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    @media (min-width: 768px) { .features-bar { grid-template-columns: repeat(3, 1fr); } }
-    .feature-item { display: flex; flex-direction: column; gap: 4px; }
-    .feature-item strong { font-size: 0.875rem; color: var(--ink); }
-    .feature-item span { font-size: 0.8rem; color: #64748b; line-height: 1.45; }
-  </style>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -213,9 +17,8 @@
         <h1>Etkileşimli Haritalar ve Baskıya Hazır Coğrafya Araçları</h1>
         <p>Ders sunumları, çalışma yaprakları ve sınav soruları için özelleştirilebilir haritalar hazırlayın. Katmanları tek tıkla açıp kapatın, Romen rakamları veya geometrik işaretler ekleyin; çalışmalarınızı vektörel (SVG) ya da 600 DPI yüksek çözünürlüklü görsel olarak doğrudan indirin.</p>
       </div>
-      
       <div class="hero-logo-box">
-        <img src="assets/logo.png" alt="Coğrafyacının Çantası Logo" class="hero-logo" width="160" style="width: 160px; height: auto;">
+        <img src="assets/logo.png" alt="Coğrafyacının Çantası Logo" class="hero-logo">
       </div>
     </div>
 
@@ -310,15 +113,15 @@
     <div class="footer-container">
       <div class="footer-top-row">
         <div class="footer-brand">
-          <!-- <img src="assets/logo.png" alt="Coğrafyacının Çantası Logo" class="hero-logo" width="160" style="width: 160px; height: auto;"> -->
+          <img src="assets/logo.png" alt="Coğrafyacının Çantası Logo" class="footer-logo">
           <span class="footer-copyright">© 2026 Coğrafyacının Çantası — Tüm Hakları Saklıdır.</span>
-            <p class="footer-text">
+           <p class="footer-text">
         Bu araç, eğitim ve öğretim materyali üretimini desteklemek amacıyla <strong>Behiye Gök Bozkurt</strong> tarafından hazırlanmıştır. Platform üzerinden oluşturduğunuz ve indirdiğiniz tüm harita görsellerini (SVG, PNG, JPEG) ders notlarınızda, sunumlarınızda, sınav kağıtlarınızda ve eğitim yayınlarınızda hiçbir telif kaygısı olmadan özgürce kullanabilirsiniz. Sitenin yazılım altyapısı, arayüz tasarımı ve özgün kurgusu ise geliştiricisine ait olup izinsiz kopyalanması veya başka bir platformda yayınlanması yasaktır.
       </p>
         </div>
         <div id="version-info" class="version-badge">Sürüm bilgisi yükleniyor...</div>
       </div>
-    
+     
     </div>
   </footer>
 
